@@ -19,7 +19,7 @@ final class RiskScopeAuthorizationService {
 
     /** @var array<string, string> scope => sole consumer app */
     private const SUPPORTED_SCOPES = [
-        ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION => 'flzroom',
+        ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION => 'flzrooms',
     ];
 
     public function __construct(
