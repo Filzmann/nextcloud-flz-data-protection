@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzDataProtection\Settings;
 
 use OCA\FlzDataProtection\AppInfo\Application;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
 
