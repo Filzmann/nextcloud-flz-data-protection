@@ -58,7 +58,7 @@ $permissionChecker = new class implements DataProtectionPermissionChecker {
     public function has(string $permission): bool { return $permission === PermissionAssignmentsService::RISK_SCOPE_CONFIGURE; }
 };
 $service = new RiskScopeAuthorizationService($repository, $session, $clock, $permissionChecker);
-$scope = ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
+$scope = ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
 $configuration = [
     'scopeId' => $scope,
     'enabled' => true,

@@ -76,8 +76,8 @@ $clock = new class implements ITimeFactory {
 $service = new RetentionExecutionActivationService($repository, $groups, $session, $clock);
 $controller = new RetentionExecutionActivationController(new class implements IRequest {}, $service, new FakeL10N());
 $recommended = [
-    'flzroom:room_booking_delete',
-    'flzroom:temporary_admin_access_history_delete',
+    'flzrooms:room_booking_delete',
+    'flzrooms:temporary_admin_access_history_delete',
     'flz_data_protection:temporary_admin_access_history_delete',
 ];
 

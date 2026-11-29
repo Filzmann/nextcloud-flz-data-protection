@@ -146,7 +146,7 @@ $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organization
             <form id="data-protection-risk-scope-authorization-form">
                 <label>Risikofunktion
                     <select name="scopeId" required>
-                        <option value="flzroom.secretariat_foreign_booking_intervention">Raumplaner: begründete Eingriffe des Sekretariats in fremde Buchungen</option>
+                        <option value="flzrooms.secretariat_foreign_booking_intervention">Raumplaner: begründete Eingriffe des Sekretariats in fremde Buchungen</option>
                     </select>
                 </label>
                 <label><input type="checkbox" name="enabled"> Freigabe aktivieren</label>

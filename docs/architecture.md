@@ -38,7 +38,7 @@ Evidenzreferenz, Wirksamkeitszeitraum, DPO-Bestätigung und andere
 Kundeninformationen verlassen das Datenschutz-Center nicht.
 
 Der erste und derzeit einzige Scope ist
-`flzroom.secretariat_foreign_booking_intervention` mit `flzroom` als einzigem
+`flzrooms.secretariat_foreign_booking_intervention` mit `flzrooms` als einzigem
 Consumer. Fehlende, deaktivierte, noch nicht wirksame, abgelaufene,
 beschädigte oder versionsinkompatible Konfigurationen bleiben fail-closed.
 Ein aktiver Scope ersetzt weder Fachrolle noch Objektprüfung, Begründung,
@@ -213,9 +213,9 @@ Pilot-Policies zu:
 
 - `flz_data_protection:temporary_admin_access_history_delete` mit `P6M`
   ab tatsächlichem Ende der Freigabe;
-- `flzroom:temporary_admin_access_history_delete` mit `P6M` ab tatsächlichem
+- `flzrooms:temporary_admin_access_history_delete` mit `P6M` ab tatsächlichem
   Ende der Freigabe;
-- `flzroom:room_booking_delete` mit `P1Y` ab Buchungsende.
+- `flzrooms:room_booking_delete` mit `P1Y` ab Buchungsende.
 
 Die Vorschläge sind keine kundenlokale Rechts- oder Beteiligungsentscheidung.
 Es gibt keine benutzerbedienbare Einzellöschung und keine Auswahl einzelner

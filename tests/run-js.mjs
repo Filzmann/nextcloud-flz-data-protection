@@ -80,7 +80,7 @@ if (!executionActivationScript.includes('requesttoken: OC.requestToken')) throw 
 if (/(legalEvidence|authorizationReference|dpoConfirmed|agreement)/.test(executionActivationScript)) throw new Error('Rechts-/DPO-Evidenz ist weiterhin Eingabe der technischen Aktivierung.');
 if (!template.includes("$_['canConfigureRiskScopeAuthorizations']")) throw new Error('Die Risikoscope-Konfiguration ist nicht serverseitig auf DPOs begrenzt.');
 if (!template.includes('data-protection-risk-scope-authorization-form')) throw new Error('Das DPO-Formular für Risikoscopes fehlt.');
-if (!template.includes('value="flzroom.secretariat_foreign_booking_intervention"')) throw new Error('Das DPO-Formular verwendet nicht die kanonische FLZ-Raumplaner-Scope-ID.');
+if (!template.includes('value="flzrooms.secretariat_foreign_booking_intervention"')) throw new Error('Das DPO-Formular verwendet nicht die kanonische FLZ-Raumplaner-Scope-ID.');
 if (!riskScopeAuthorizationScript.includes('/api/v1/risk-scope-authorizations')) throw new Error('Die Risikoscope-UI verwendet nicht den geschlossenen API-Pfad.');
 if (!riskScopeAuthorizationScript.includes('requesttoken: OC.requestToken')) throw new Error('Die Risikoscope-Mutation sendet kein CSRF-Token.');
 if (!adminScript.includes('requesttoken: OC.requestToken')) throw new Error('Einstellungsspeicherung sendet kein CSRF-Token.');

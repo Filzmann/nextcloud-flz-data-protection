@@ -15,7 +15,7 @@ $events = new class implements IEventDispatcher {
 };
 $profile = new class implements RetentionExecutionProfileStatus {
     public function status(): array {
-        return ['executionAvailable'=>true, 'configuration'=>['approvedPolicyIds'=>['flzroom:room_booking_delete']]];
+        return ['executionAvailable'=>true, 'configuration'=>['approvedPolicyIds'=>['flzrooms:room_booking_delete']]];
     }
 };
 $logger = new class implements LoggerInterface {

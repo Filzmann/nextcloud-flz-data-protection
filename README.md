@@ -88,7 +88,7 @@ remain visible and are not replaced by heuristic fallback access.
   receiving technical defaults.
 
 The provider APIs remain pre-release and are not yet approved for external
-releases. `flzroom` is the first V2 DELETE-provider consumer; the Permission
+releases. `flzrooms` is the first V2 DELETE-provider consumer; the Permission
 Matrix, Filzmann Raumplaner and Filzmann Urlaubsplanung continue to use the standalone V1
 retention-preview registry. V1 discovery remains lazy, duplicate- and
 version-safe, and V1 intentionally exposes no execution method. V2 providers
@@ -100,7 +100,7 @@ customer-local risk-scope revisions. The recommended six-month admin-history
 and one-year booking policies are recalculated from the original domain
 trigger; deletion leaves no residual person statistics.
 
-The initial consumer sequence started with `flzroom`. Provider coverage of an
+The initial consumer sequence started with `flzrooms`. Provider coverage of an
 installed workspace is discovered at runtime and is never inferred from that
 pilot history. Remaining app-local work is tracked in [ROADMAP.md](ROADMAP.md).
 
