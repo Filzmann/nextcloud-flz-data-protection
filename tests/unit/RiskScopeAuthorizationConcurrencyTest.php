@@ -22,6 +22,14 @@ $repository = new class implements RiskScopeAuthorizationRepositoryInterface {
     public function history(string $scopeId): array {
         return array_values(array_filter($this->rows, static fn(array $row): bool => $row['scopeId'] === $scopeId));
     }
+    public function hasConfirmedDpoAuthorization(): bool {
+        foreach ($this->rows as $row) {
+            if (!empty($row['dpoConfirmed'])) {
+                return true;
+            }
+        }
+        return false;
+    }
     public function appendIfCurrent(array $configuration, int $expectedRevision): array {
         $actualRevision = (int)($this->latest($configuration['scopeId'])['revision'] ?? 0);
         if ($actualRevision !== $expectedRevision) {

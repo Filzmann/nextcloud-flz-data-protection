@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzDataProtection\AppInfo;
 
+use OCA\FlzDataProtection\Capability\DataProtectionCapability;
 use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepository;
 use OCA\FlzDataProtection\Contract\OrganizationSnapshotSource;
 use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
@@ -54,6 +55,7 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterRetentionExecutionProvidersEvent::class, AdminHistoryRetentionExecutionProviderListener::class);
         $context->registerEventListener(ScopeAuthorizationQueryEvent::class, ScopeAuthorizationQueryListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, DataProtectionPermissionProviderListener::class);
+        $context->registerCapability(DataProtectionCapability::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(OrganizationSnapshotSource::class, FlzOrganizationSnapshotSource::class);
         $context->registerServiceAlias(DataProtectionPermissionChecker::class, DataProtectionAuthorizationService::class);

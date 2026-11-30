@@ -69,6 +69,18 @@ gibt es keinen AppConfig-Import und keine destruktive Datenmigration. Ein
 Code-Rollback lässt die ungenutzte Tabelle bestehen. Fehlt der kompatible
 Provider nach einem Rollback, bleiben Consumer fail-closed.
 
+### Öffentliche Capability
+
+Die App veröffentlicht die native Nextcloud-Capability
+`flz_data_protection` mit dem Vertrag
+`['available' => true, 'dpo_configured' => bool]`. `dpo_configured` ist genau
+dann `true`, wenn mindestens eine bestätigte Datenschutzrollen-Autorisierung
+(`dpo_confirmed = true`) in der Tabelle `flz_dp_risk_scope_auth` existiert.
+Fachapps dürfen das Temp-Admin-Overlay nur bei `available && dpo_configured`
+anzeigen (Verweis auf ADR 0004 zum app-lokalen temporären Admin-Vollzugriff im
+Parent `docs/architecture-decisions/0004`); ohne Capability-Eintrag gilt
+`dpo_configured` als `false`.
+
 ## Processing-Metadaten
 
 Der kanonische app-eigene Katalog liegt unter

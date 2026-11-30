@@ -13,5 +13,8 @@ $jobs = array_map(static fn(SimpleXMLElement $job): string => (string)$job, $inf
 if (!in_array(OCA\FlzDataProtection\BackgroundJob\RetentionExecutionJob::class, $jobs, true)) {
     throw new RuntimeException('Der V2-Retention-Job ist für Fresh Install nicht nativ registriert.');
 }
+if (!str_contains($application, '$context->registerCapability(DataProtectionCapability::class)')) {
+    throw new RuntimeException('Die öffentliche Capability DataProtectionCapability ist nicht registriert.');
+}
 
 echo "Data Protection application registration contract passed.\n";
