@@ -71,6 +71,17 @@ final class RiskScopeAuthorizationRepository implements RiskScopeAuthorizationRe
         return $row;
     }
 
+    public function hasConfirmedDpoAuthorization(): bool {
+        $qb = $this->db->getQueryBuilder();
+        $count = $qb->select($qb->func()->count('*'))
+            ->from(self::TABLE)
+            ->where($qb->expr()->eq('dpo_confirmed', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
+            ->executeQuery()
+            ->fetchOne();
+
+        return (int)$count > 0;
+    }
+
     /** @return array<string, array{0: mixed, 1: int}> */
     private function columns(array $row): array {
         return [

@@ -11,12 +11,12 @@ if (!is_file($interfacePath) || !is_file($repositoryPath)) {
 $interface = (string)file_get_contents($interfacePath);
 $repository = (string)file_get_contents($repositoryPath);
 
-foreach (['latest(', 'history(', 'appendIfCurrent('] as $contract) {
+foreach (['latest(', 'history(', 'appendIfCurrent(', 'hasConfirmedDpoAuthorization('] as $contract) {
     if (!str_contains($interface, $contract)) {
         throw new RuntimeException('Repositoryvertrag fehlt: ' . $contract);
     }
 }
-foreach (['appendIfCurrent(', "'revision' => \$expectedRevision + 1", 'executeStatement()', 'latest($scopeId)', 'DomainException'] as $contract) {
+foreach (['appendIfCurrent(', 'hasConfirmedDpoAuthorization(', "'dpo_confirmed'", "'revision' => \$expectedRevision + 1", 'executeStatement()', 'latest($scopeId)', 'DomainException'] as $contract) {
     if (!str_contains($repository, $contract)) {
         throw new RuntimeException('Atomarer Repositoryvertrag fehlt: ' . $contract);
     }
