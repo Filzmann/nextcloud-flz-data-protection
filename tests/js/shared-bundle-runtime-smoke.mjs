@@ -1,12 +1,32 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const rootPath = fileURLToPath(new URL('../..', import.meta.url));
+const bundlePath = `${rootPath}/js/shared`;
+
+// Bundle-Vertrag: app-lokales Kategorie-A-Browser-Bundle, Paket 0.4.0, feste Dateiliste.
+const lock = JSON.parse(readFileSync(`${bundlePath}/flz-shared.lock.json`, 'utf8'));
+assert.equal(lock.schema, 1);
+assert.equal(lock.component, 'browser');
+assert.equal(lock.app_id, 'flz_data_protection');
+assert.equal(lock.app_namespace, 'FlzDataProtection');
+assert.equal(lock.browser_global, 'window.OCA.FlzDataProtection.Shared');
+assert.deepEqual(Object.keys(lock.packages), ['browser']);
+assert.equal(lock.packages.browser.name, '@filzmann/shared-browser');
+assert.equal(lock.packages.browser.version, '0.4.0');
+assert.match(lock.packages.browser.sha256, /^[a-f0-9]{64}$/);
+assert.deepEqual(
+    readdirSync(bundlePath).sort(),
+    ['LICENSE', 'api-client.js', 'flz-shared.lock.json', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js'],
+    'Die Dateiliste des Browser-Bundles weicht vom Paket 0.4.0 ab.',
+);
+
 const context = {
     window: {},
     document: {
+        documentElement: { dataset: {}, lang: '' },
         getElementById(id) {
             if (id === 'flz-shared-overlay-styles') return this.head.children[0] ?? null;
             return id === 'smoke-notice' ? this._notice ?? null : null;
@@ -20,8 +40,8 @@ const context = {
     encodeURIComponent, JSON, String, Intl, Date, Number, Promise, Error,
 };
 
-for (const file of ['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js']) {
-    const path = `${rootPath}/js/shared/${file}`;
+for (const file of ['api-client.js', 'model.js', 'repository.js', 'ui.js', 'overlay.js', 'l10n.js', 'pdfjs-loader.js', 'tabs.js']) {
+    const path = `${bundlePath}/${file}`;
     vm.runInNewContext(readFileSync(path, 'utf8'), context, { filename: path });
 }
 
@@ -31,6 +51,8 @@ assert.ok(shared?.models?.Model, 'Model fehlt im Bundle.');
 assert.ok(shared?.repositories?.Repository, 'Repository fehlt im Bundle.');
 assert.ok(shared?.ui?.Notice, 'Notice fehlt im Bundle.');
 assert.ok(shared?.ui?.Overlay && shared?.ui?.AdminAccessOverlay, 'Overlay-Primitives fehlen im Bundle.');
+assert.equal(typeof shared?.ui?.Tabs, 'function', 'shared.ui.Tabs (tabs.js, Paket 0.4.0) fehlt im Bundle.');
+assert.ok(shared?.l10n?.t, 'l10n fehlt im Bundle.');
 assert.ok(!('LocalBase' in context.window), 'Das Bundle erzeugt weiterhin window.LocalBase.');
 
 const requests = [];
@@ -79,4 +101,4 @@ shared.ui.injectOverlayStyles();
 assert.strictEqual(context.document.head.children.length, 1, 'Overlay-Styles werden genau einmal injiziert.');
 assert.strictEqual(context.document.head.children[0].id, 'flz-shared-overlay-styles');
 
-console.log('Data Protection shared bundle runtime smoke passed.');
+console.log('Data Protection shared bundle runtime smoke passed (Browser-Paket 0.4.0 inkl. tabs.js).');

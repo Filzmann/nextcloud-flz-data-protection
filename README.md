@@ -33,7 +33,11 @@ remain visible and are not replaced by heuristic fallback access.
   the app-owned default group available; LocalBase supplies no replacement
   organization data. The authenticated app menu separates REVIEW
   and fachliche settings into keyboard-accessible responsive tabs while retaining
-  each server-side permission gate. The native Nextcloud admin section contains
+  each server-side permission gate. Tab interaction (click, arrow keys/Home/End,
+  `aria-selected`, roving tabindex, panel switching via `aria-controls`) comes from
+  the app-local flz_shared browser bundle 0.4.0 (`shared.ui.Tabs`, loaded as
+  `shared/tabs` before `main.js`); the server-rendered initial tab selection is
+  kept. The native Nextcloud admin section contains
   only the technical retention activation. A versioned install/upgrade migration creates the canonical
   `Datenschutzbeauftragte` group idempotently through native Nextcloud group
   management without assigning members. Native Nextcloud administration alone

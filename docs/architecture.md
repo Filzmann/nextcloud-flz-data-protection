@@ -10,6 +10,13 @@ Auskunfts-, Policy- und Adminfreigabedienstes. Die IKT-Administration
 verantwortet nur Plattformbetrieb und Sicherung und erhält daraus keinen
 fachlichen Datenzugriff.
 
+Die Bedienoberfläche konsumiert zustandslose UI-Primitive (ARIA-Tablist über
+`shared.ui.Tabs`, Overlay/Warn-Trigger) ausschließlich aus dem app-lokal
+gebündelten flz_shared-Browser-Paket (`js/shared`, Paket 0.4.0, Lock in
+`js/shared/flz-shared.lock.json`). Sichtbare Bedienung, Tastaturverhalten und
+serverseitig gerenderte Initialzustände bleiben dabei unverändert; App-CSS
+enthält keine fachfremden Präfixe mehr.
+
 ## Providergrenze
 
 - Die Registry entdeckt aktivierte, kompatible Provider über den öffentlichen

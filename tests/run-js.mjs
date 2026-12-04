@@ -55,6 +55,9 @@ if (template.includes('<details class="data-protection-admin-grant-warning"') ||
 const bundleOverlay = readFileSync(new URL('../js/shared/overlay.js', import.meta.url), 'utf8');
 for (const contract of ['class="flz-shared-warn-trigger"', 'class="flz-shared-overlay"', "'shared/overlay'"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
 if (!bundleOverlay.includes('.flz-shared-warn-trigger') || !bundleOverlay.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.');
+const indexScriptLine = template.split('\n').find((line) => line.includes("script('flz_data_protection'")) || '';
+if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.4.0) wird nicht app-lokal geladen.');
+if (indexScriptLine.indexOf("'shared/tabs'") > indexScriptLine.indexOf("'main'")) throw new Error('templates/index.php: shared/tabs wird nicht vor dem Konsumenten main.js geladen.');
 if (!template.includes('id="data-protection-full-access-form"')) throw new Error('App-lokale Adminfreigabe fehlt.');
 if (!template.includes('value="1440"')) throw new Error('Die maximale Dauer von 24 Stunden fehlt.');
 if (adminTemplate.includes('name="allow_nextcloud_admin_review"')) throw new Error('Der alte unbefristete Adminzugriff ist noch konfigurierbar.');
