@@ -8,7 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\FlzDataProtection\AppInfo\Application;
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\RetentionCandidate;
 use OCA\FlzDataProtection\PublicApi\V1\RetentionPolicy;
 use OCA\FlzDataProtection\PublicApi\V1\RetentionPreviewPage;
@@ -19,7 +19,7 @@ use OCA\FlzDataProtection\Service\AdminHistoryRetentionPolicyService;
 
 final class AdminHistoryRetentionProvider implements RetentionProvider {
     public const POLICY_ID='temporary_admin_access_history_review';
-    public function __construct(private TemporaryAdminAccessRepositoryInterface $repository,private AdminHistoryRetentionPolicyService $settings){}
+    public function __construct(private DataProtectionAdminAccessHistoryRepositoryInterface $repository,private AdminHistoryRetentionPolicyService $settings){}
     public function descriptor(): RetentionProviderDescriptor{return new RetentionProviderDescriptor(Application::APP_ID,'Datenschutz-Center','1.0',200);}
     public function policies(): array {$policy=$this->settings->policy();return[new RetentionPolicy(self::POLICY_ID,'Adminfreigabehistorie','Prüfung beendeter app-lokaler Adminfreigaben','COMPLETED_AT',$policy['durationPeriod'],'REVIEW','1.'.$policy['revision'])];}
     public function preview(RetentionPreviewRequest $request): RetentionPreviewPage {

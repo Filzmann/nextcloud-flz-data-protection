@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
-use OCA\FlzDataProtection\Db\ExecutableTemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionExecutionProvider;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionBatch;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionRequest;
 
-$repository=new class implements ExecutableTemporaryAdminAccessRepositoryInterface{
+$repository=new class implements DataProtectionAdminAccessHistoryRepositoryInterface{
     public array $rows=[7=>['id'=>7,'targetUid'=>'admin-a','grantedBy'=>'dpo','startsAt'=>null,'endsAt'=>null,'revokedAt'=>null,'revokedBy'=>null,'createdAt'=>null]];
     public function __construct(){ $this->rows[7]['startsAt']=new DateTimeImmutable('2026-02-28T09:00:00+00:00');$this->rows[7]['endsAt']=new DateTimeImmutable('2026-03-01T09:00:00+00:00');$this->rows[7]['createdAt']=$this->rows[7]['startsAt']; }
-    public function replaceActive(string $targetUid,string $grantedBy,DateTimeImmutable $startsAt,DateTimeImmutable $endsAt):array{return[];}public function revokeActive(string $targetUid,string $revokedBy,DateTimeImmutable $revokedAt):bool{return false;}public function activeFor(string $targetUid,DateTimeImmutable $at):?array{return null;}public function history():array{return[];}public function historyForUid(string $uid,int $limit,DateTimeImmutable $asOf):array{return[];}
+    public function replaceActive(string $targetUid,string $grantedBy,DateTimeImmutable $startsAt,DateTimeImmutable $endsAt):array{return[];}public function revokeActive(string $targetUid,string $revokedBy,DateTimeImmutable $revokedAt):bool{return false;}public function activeFor(string $targetUid,DateTimeImmutable $at):?array{return null;}public function history():array{return[];}public function historyForUid(string $uid,int $limit):array{return[];}public function historyForUidAsOf(string $uid,int $limit,DateTimeImmutable $asOf):array{return[];}
     public function endedBefore(DateTimeImmutable $cutoff,int $limit,int $offset):array{return array_slice(array_values(array_filter($this->rows,static fn($r)=>$r['endsAt']<=$cutoff)),$offset,$limit);}
     public function findForUpdate(int $id):?array{return$this->rows[$id]??null;}
     public function deleteIfActualEnd(int $id,DateTimeImmutable $actualEnd):bool{if(!isset($this->rows[$id])||$this->rows[$id]['endsAt']!=$actualEnd)return false;unset($this->rows[$id]);return true;}

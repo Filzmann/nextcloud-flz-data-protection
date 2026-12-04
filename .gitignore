@@ -1,7 +1,9 @@
 /.idea/
 /.vscode/
 /node_modules/
-/vendor/
+/vendor/*
+!/vendor/flz-shared/
+!/vendor/flz-shared/**
 /coverage/
 /.phpunit.cache/
 /.phpunit.result.cache

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
 use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 use OCA\FlzDataProtection\Service\RetentionAccessService;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessChecker;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;

@@ -7,7 +7,7 @@ namespace OCA\FlzDataProtection\Privacy;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionProfileRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionActivationRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataEntry;
@@ -22,7 +22,7 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
     private const MAX_OFFSET = 1000000;
 
     public function __construct(
-        private TemporaryAdminAccessRepositoryInterface $adminAccess,
+        private DataProtectionAdminAccessHistoryRepositoryInterface $adminAccess,
         private AdminHistoryRetentionPolicyService $retentionPolicy,
         private RetentionExecutionProfileRepositoryInterface $executionProfiles,
         private RetentionExecutionActivationRepositoryInterface $executionActivations,
@@ -48,7 +48,7 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
         [$asOf, $offset] = $this->cursorState($request->cursor());
         $limit = min($request->pageLimit(), self::MAX_PAGE_SIZE);
         $subjectUid = $request->subject()->subjectId();
-        $rows = $this->adminAccess->historyForUid(
+        $rows = $this->adminAccess->historyForUidAsOf(
             $subjectUid,
             $offset + $limit + 1,
             new DateTimeImmutable($asOf),
