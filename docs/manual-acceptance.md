@@ -104,3 +104,43 @@ Vor der manuellen Abnahme die vorgesehenen lokalen Prüfungen ausführen und ihr
 Ergebnisse zusammen mit dem geprüften Commit im Ergebnisfeld dokumentieren.
 Die Vorprüfung ersetzt weder die manuelle Bedien- und Integrationsprüfung noch
 eine produktive Retention-Entscheidung.
+
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): kein freigegebener Tag vorhanden; Entwicklungsreferenzstand `9203670` (HEAD), Nextcloud 35.0.3 (lokale DDEV-Runtime) – als Entwicklungsstand, nicht als freigegeben, kennzeichnen.
+
+Automatisierter semantischer Browser-Smoke (lokales DDEV, synthetischer Testnutzer `flz-smoke`, 2026-12-04, Stand `9203670`, Nextcloud 35.0.3, synthetische Daten, keine Pixelvergleiche): BESTANDEN – HTTP 200; App-Root sichtbar, Bezeichnung „Datenschutz-Center“ korrekt. Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Der persönliche Nextcloud-Einstieg `Datenschutz` zeigt den Art.-15- | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Der direkte App-Einstieg zeigt keine persönliche Art.-15-Auskunft; | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Fehlende, inkompatible und fehlerhafte Provider werden sichtbar ausgewiesen. | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R4 | Teilberichte werden nicht als vollständig bezeichnet. | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R5 | Fresh Install und Upgrade einer bereits aktivierten App legen eine fehlende | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R6 | Ein Konto mit `temporary-admin-access.manage` ohne nativen Adminstatus kann | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
