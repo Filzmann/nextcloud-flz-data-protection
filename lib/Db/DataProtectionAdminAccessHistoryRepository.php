@@ -24,8 +24,8 @@ final class DataProtectionAdminAccessHistoryRepository implements DataProtection
 
     private DbTemporaryAdminAccessRepository $delegate;
 
-    public function __construct(private IDBConnection $db) {
-        $this->delegate = new DbTemporaryAdminAccessRepository($db, self::TABLE);
+    public function __construct(private IDBConnection $db, private ?\OCP\Lock\ILockingProvider $locking = null) {
+        $this->delegate = new DbTemporaryAdminAccessRepository($db, self::TABLE, $this->locking);
     }
 
     public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array {

@@ -45,6 +45,7 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
 use OCP\IGroupManager;
 
 final class Application extends App implements IBootstrap {
@@ -65,14 +66,14 @@ final class Application extends App implements IBootstrap {
         $context->registerCapability(DataProtectionCapability::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle
         // (flz_shared 0.4.0); Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.
-        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_dp_admin_access'));
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_dp_admin_access', $c->get(ILockingProvider::class)));
         $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
         $context->registerService(GroupTemporaryAdminAccessManagerPolicy::class, static fn($c): GroupTemporaryAdminAccessManagerPolicy => new GroupTemporaryAdminAccessManagerPolicy($c->get(IGroupManager::class), 'Datenschutzbeauftragte'));
         $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, GroupTemporaryAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
         // App-lokale Erweiterung um asOf-Historie und Retention-Abfragen auf flz_dp_admin_access.
-        $context->registerService(DataProtectionAdminAccessHistoryRepository::class, static fn($c): DataProtectionAdminAccessHistoryRepository => new DataProtectionAdminAccessHistoryRepository($c->get(IDBConnection::class)));
+        $context->registerService(DataProtectionAdminAccessHistoryRepository::class, static fn($c): DataProtectionAdminAccessHistoryRepository => new DataProtectionAdminAccessHistoryRepository($c->get(IDBConnection::class), $c->get(ILockingProvider::class)));
         $context->registerServiceAlias(DataProtectionAdminAccessHistoryRepositoryInterface::class, DataProtectionAdminAccessHistoryRepository::class);
         $context->registerServiceAlias(OrganizationSnapshotSource::class, FlzOrganizationSnapshotSource::class);
         $context->registerServiceAlias(DataProtectionPermissionChecker::class, DataProtectionAuthorizationService::class);
