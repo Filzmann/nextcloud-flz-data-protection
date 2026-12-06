@@ -2,15 +2,24 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>flz_data_protection</id>
-    <name>Datenschutz-Center</name>
-    <name lang="de">Datenschutz-Center</name>
-    <summary>Providerbasierte Datenauskunft und Retention-Koordination für Nextcloud.</summary>
-    <summary lang="de">Providerbasierte Datenauskunft und Retention-Koordination für Nextcloud.</summary>
-    <description>Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.</description>
-    <description lang="de">Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.</description>
+    <name>Filzmann Datenschutz-Center</name>
+    <name lang="de">Filzmann Datenschutz-Center</name>
+    <summary>Datenauskunft und Retention, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>
+    <summary lang="de">Datenauskunft und Retention, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>
+    <description>Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.
+
+Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
+
+Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</description>
+    <description lang="de">Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.
+
+Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
+
+Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</description>
     <version>0.1.5</version>
     <licence>agpl</licence>
     <author>Simon Filzmann</author>
+    <website>https://github.com/Filzmann/flz-full-suite</website>
     <bugs>https://github.com/Filzmann/nextcloud-flz-data-protection/issues</bugs>
     <namespace>FlzDataProtection</namespace>
     <category>tools</category>

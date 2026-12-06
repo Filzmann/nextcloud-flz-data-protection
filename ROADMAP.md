@@ -39,3 +39,24 @@ Kompatibilitätsbehauptungen.
    activation. Before deleting that documentation history, decide its own
    retention, Art.-15, hold and backup treatment; it never blocks or enables
    V2 execution.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flz_data_protection.md, review-2026-12-06.md)
+
+### MKT-DP-01 – ADR-0002-Governance klären
+
+- Aufgabe: ADR-0002-Governance klären (Maintainer-Kreis, min. NC-Version, OCP-Upstream) — Voraussetzung für Store-Release und Vermarktung.
+- Begründung: Die Governance-Klärung nach ADR 0002 ist explizite Vorbedingung für das Compliance-Bundle und jeden Store-Release (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
+- Status: offen
+
+### MKT-DP-02 – Store-Release, Retention-V2, Art.-15-Haftung
+
+- Aufgabe: Store-Release nach Freigabe durch Simon; Retention-V2 (DP-09, löschend mit Holds/Restore-Quarantäne) ausrollen; Haftung für die Vollständigkeit der Art.-15-Auskunft klären.
+- Begründung: Art.-15-Auskunft + Retention innerhalb der eigenen Nextcloud ohne Datenabfluss ist die unbesetzte NC-Lücke gegenüber externen DSMS (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/roadmap-empfehlungen.md`).
+- Status: offen
+- Gate: Freigabe Simon
+
+### MKT-DP-03 – Produktgrenze dokumentieren (kein VVT/DSFA/Incident-Modul)
+
+- Aufgabe: Produktgrenze dokumentieren: kein VVT/DSFA/Incident-Modul entwickeln (DSMS-Markt dicht besetzt, KMU-Kernmodule 2.000–12.000 EUR/Jahr).
+- Begründung: Der DSMS-Markt ist mit 2.000–12.000 EUR/Jahr für KMU-Kernmodule dicht besetzt und bestehende NC-Apps ersetzen kein VVT/DSFA (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/marktgroessen-preise.md`).
+- Status: offen

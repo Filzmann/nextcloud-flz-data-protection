@@ -1,7 +1,7 @@
 {
   "translations": {
     " Automatische Löschung aktivieren": " Enable automatic deletion",
-    "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.": "Aggregates transparent personal-data reports through public, versioned provider contracts without directly accessing data owned by other apps.",
+    "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).": "Aggregates transparent personal-data reports through public, versioned provider contracts without directly accessing data owned by other apps.\n\nAll data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL).",
     "Anfrage fehlgeschlagen.": "Request failed.",
     "Aufbewahrung": "Retention",
     "Ausführungscharge stimmt nicht mit ihrem Testlauf überein.": "Execution batch does not match its dry run.",
@@ -20,6 +20,7 @@
     "Das Scope-Ende muss nach Wirksamkeit und aktuellem Zeitpunkt liegen.": "The scope end must be after the effective date and the current time.",
     "Das Verbot der Leistungs- und Verhaltenskontrolle ist nicht konfigurierbar.": "The prohibition of performance and conduct monitoring is not configurable.",
     "Data Protection Center": "Data Protection Center",
+    "Datenauskunft und Retention, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server": "Data access and retention, GDPR-compliant, self-hosted on your own Nextcloud server",
     "Datensatz": "Record",
     "Datenschutz": "Data Protection",
     "Datenschutz-Center": "Data Protection Center",
@@ -81,6 +82,7 @@
     "Erwarteter Provider ist nicht verfügbar.": "Expected provider unavailable.",
     "Fehlgeschlagen": "Failed",
     "Fehlt": "Missing",
+    "Filzmann Datenschutz-Center": "Filzmann Data Protection Center",
     "Für dich sind in dieser App keine Datensätze vorhanden.": "There are no records for you in this app.",
     "Gespeichert.": "Saved.",
     "Gilt für alle folgenden Daten": "Applies to all following data",
@@ -116,7 +118,6 @@
     "Policyversion {revision} ist aktuell.": "Policy version {revision} is current.",
     "Profilanfrage fehlgeschlagen.": "Profile request failed.",
     "Provider ist nicht verfügbar.": "Provider unavailable.",
-    "Providerbasierte Datenauskunft und Retention-Koordination für Nextcloud.": "Provider-based personal data access and retention coordination for Nextcloud.",
     "Referenzen müssen opake, personenfreie Kennungen sein: ": "References must be opaque, non-personal identifiers: ",
     "Registrierung des Retention-Ausführungs-Providers fehlgeschlagen.": "Retention execution provider registration failed.",
     "Restore geprüft am ": "Restore checked on ",

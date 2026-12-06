@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website-URL ergaenzt; l10n-Kataloge synchronisiert.
 - Browser-Bundle auf flz_shared-Paket 0.4.0 aktualisiert (`js/shared` jetzt inkl. `tabs.js`): Die Tablist des Datenschutz-Centers wird über `shared.ui.Tabs` (`shared/tabs`, im Template vor `main.js` geladen) bedient; Klick, ArrowLeft/Right/Home/End, `aria-selected`/Roving-Tabindex, Panel-Umschaltung über `aria-controls` und die serverseitig gerenderte Initialwahl bleiben unverändert. Tote Admin-Grant-Warnungs-CSS-Blöcke mit Fremdpräfixen (`.adr-`/`.recr-`/`.bq-admin-grant-warning` inkl. `summary`/`__details`-Varianten) aus `css/style.css` entfernt; das Warn-Icon wird ausschließlich durch `shared/overlay.js` (`.flz-shared-warn-trigger`) gestaltet.
 - min-version auf Nextcloud 33 angehoben: NC 29–32 sind offiziell EOL (25.11.2026); der RC-Kompatibilitätsgate zeigte auf NC 29 eine nicht vorhandene private API (`AppManager::getEnabledApps()`).
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
