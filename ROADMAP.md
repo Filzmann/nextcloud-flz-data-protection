@@ -46,7 +46,7 @@ Kompatibilitätsbehauptungen.
 
 - Aufgabe: ADR-0002-Governance klären (Maintainer-Kreis, min. NC-Version, OCP-Upstream) — Voraussetzung für Store-Release und Vermarktung.
 - Begründung: Die Governance-Klärung nach ADR 0002 ist explizite Vorbedingung für das Compliance-Bundle und jeden Store-Release (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
-- Status: offen
+- Status: geklärt 2026-12-06 (Entscheidung Simon) — Maintainer-Kreis Simon Beyer/Filzmann Software (AGPL, Store gratis, Monetarisierung über Dienstleistungen), min. NC-Version 33 (Supportbereich 33–35), kein aktiver OCP-Upstream des V1-Vertrags (API-Review erst bei Store-Publikation). Dokumentiert in `docs/architecture.md` Abschnitt „Governance". Verbleibend: Store-Release selbst (MKT-DP-02). Gate: Freigabe Simon.
 
 ### MKT-DP-02 – Store-Release, Retention-V2, Art.-15-Haftung
 

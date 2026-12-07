@@ -28,6 +28,25 @@ providerbasierte Datenauskunft (Art. 15), Berechtigungs-Audit (Consumer der
 Berechtigungsmatrix), Admin-Freigabe/Audit und Retention-Koordination
 begrenzt.
 
+## Governance (Entscheidung Simon, 2026-12-06)
+
+Die offenen Governance-Fragen aus ADR 0002 („Nicht entschieden") sind geklärt:
+
+- **Maintainer-Kreis:** Simon Beyer / Filzmann Software ist alleiniger
+  Maintainer. Lizenz bleibt AGPL; Veröffentlichung im Nextcloud App Store
+  bleibt Gratis-Distributionskanal, Monetarisierung ausschließlich über
+  Dienstleistungen (analog Suite-Entscheidung 2026-11-29).
+- **Minimale NC-Version:** NC 33. Der deklarierte Supportbereich ist
+  NC 33–35; `min-version` wird nicht automatisch angehoben, `max-version`
+  nur nach bestandener Kompatibilitätsprüfung (Skill
+  `verify-nextcloud-future-compatibility`).
+- **OCP-Upstream des öffentlichen V1-Vertrags:** Der Vertrag
+  `OCA\FlzDataProtection\PublicApi\V1` bleibt app-eigener öffentlicher
+  Vertrag. Ein Upstream in OCP wird nicht aktiv betrieben; ein API-Review
+  mit dem Nextcloud-Team wird erst im Zuge einer Store-Publikation
+  angestrebt. Bis dahin bleibt der Vertrag versioniert und additive
+  erweiterbar (bestehende Routen/Felder bleiben kompatibel).
+
 ## Providergrenze
 
 - Die Registry entdeckt aktivierte, kompatible Provider über den öffentlichen
