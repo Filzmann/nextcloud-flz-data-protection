@@ -17,6 +17,17 @@ gebündelten flz_shared-Browser-Paket (`js/shared`, Paket 0.4.0, Lock in
 serverseitig gerenderte Initialzustände bleiben dabei unverändert; App-CSS
 enthält keine fachfremden Präfixe mehr.
 
+### Produktgrenze: kein VVT-/DSFA-/Incident-Modul
+
+Produktentscheidung (festgehalten 2026-12-06): Das Data Protection Center
+entwickelt kein Verzeichnis von Verarbeitungstätigkeiten (VVT), keine
+Datenschutz-Folgenabschätzung (DSFA) und kein Incident-Management-Modul. Der
+DSMS-Markt ist dicht besetzt (KMU-Kernmodule ca. 2.000–12.000 EUR/Jahr), und
+bestehende Nextcloud-Apps ersetzen kein VVT/DSFA. Der Produktumfang bleibt auf
+providerbasierte Datenauskunft (Art. 15), Berechtigungs-Audit (Consumer der
+Berechtigungsmatrix), Admin-Freigabe/Audit und Retention-Koordination
+begrenzt.
+
 ## Providergrenze
 
 - Die Registry entdeckt aktivierte, kompatible Provider über den öffentlichen

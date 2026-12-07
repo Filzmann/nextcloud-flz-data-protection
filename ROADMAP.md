@@ -59,4 +59,4 @@ Kompatibilitätsbehauptungen.
 
 - Aufgabe: Produktgrenze dokumentieren: kein VVT/DSFA/Incident-Modul entwickeln (DSMS-Markt dicht besetzt, KMU-Kernmodule 2.000–12.000 EUR/Jahr).
 - Begründung: Der DSMS-Markt ist mit 2.000–12.000 EUR/Jahr für KMU-Kernmodule dicht besetzt und bestehende NC-Apps ersetzen kein VVT/DSFA (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/marktgroessen-preise.md`).
-- Status: offen
+- Status: dokumentiert 2026-12-06 in `docs/architecture.md` (Abschnitt „Produktgrenze: kein VVT-/DSFA-/Incident-Modul“).
