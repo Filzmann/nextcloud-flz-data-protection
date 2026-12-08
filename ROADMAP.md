@@ -61,7 +61,7 @@ Kompatibilitätsbehauptungen.
 
 - Aufgabe: Store-Release nach Freigabe durch Simon; Retention-V2 (DP-09, löschend mit Holds/Restore-Quarantäne) ausrollen; Haftung für die Vollständigkeit der Art.-15-Auskunft klären.
 - Begründung: Art.-15-Auskunft + Retention innerhalb der eigenen Nextcloud ohne Datenabfluss ist die unbesetzte NC-Lücke gegenüber externen DSMS (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/roadmap-empfehlungen.md`).
-- Status: offen
+- Status: offen. Stand 08.12.2026: Zertifikats-PR nextcloud/app-certificate-requests#1573 gestellt (Branch `cert-flz_data_protection`, DCO grün, AI-Section im Template vollständig) — wartet auf Review/Merge; danach crt holen + signierten Kandidaten bauen + Store-Release (Freigabe Simon).
 - Gate: Freigabe Simon
 
 ### MKT-DP-03 – Produktgrenze dokumentieren (kein VVT/DSFA/Incident-Modul)
