@@ -73,6 +73,9 @@ $l10n = new class implements IL10N {
     public function getLanguageCode(): string {
         return 'en';
     }
+    public function t(string $text, array $parameters = []): string {
+        return $text;
+    }
 };
 $service = new SelfServiceReportService($session, $l10n, new PersonalDataAggregator($events));
 $report = $service->report();

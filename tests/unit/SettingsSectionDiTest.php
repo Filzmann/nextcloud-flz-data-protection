@@ -13,6 +13,11 @@ $urls = new class implements \OCP\IURLGenerator {
         return '/apps/' . $appName . '/img/' . $file;
     }
 
+    public function linkToRoute(string $routeName, array $arguments = []): string
+    {
+        return '/index.php/apps/' . $routeName;
+    }
+
     public function linkToRouteAbsolute(string $routeName, array $arguments = []): string
     {
         return 'https://nextcloud.example.test/index.php/route/' . $routeName;

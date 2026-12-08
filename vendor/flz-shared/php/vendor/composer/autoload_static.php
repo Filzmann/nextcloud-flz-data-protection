@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzDataProtectionFlzShareddaa93f639ad4a226
+class ComposerStaticInitFlzDataProtectionFlzShared42ce40d714fee4bc
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -36,14 +36,16 @@ class ComposerStaticInitFlzDataProtectionFlzShareddaa93f639ad4a226
         'OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
         'OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
+        'OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
+        'OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => __DIR__ . '/../..' . '/src/SuiteNavigation/SuiteMenuReader.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzDataProtectionFlzShareddaa93f639ad4a226::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzDataProtectionFlzShareddaa93f639ad4a226::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzDataProtectionFlzShareddaa93f639ad4a226::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzDataProtectionFlzShared42ce40d714fee4bc::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzDataProtectionFlzShared42ce40d714fee4bc::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzDataProtectionFlzShared42ce40d714fee4bc::$classMap;
 
         }, null, ClassLoader::class);
     }

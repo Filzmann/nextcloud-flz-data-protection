@@ -17,6 +17,7 @@ use OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionHoldRepository;
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\Listener\ScopeAuthorizationQueryListener;
+use OCA\FlzDataProtection\Listener\StandaloneNavigationListener;
 use OCA\FlzDataProtection\Permission\DataProtectionPermissionProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionPersonalDataProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionProcessingMetadataProviderListener;
@@ -47,6 +48,14 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
 use OCP\IGroupManager;
+use OCP\App\IAppManager;
+use OCP\IL10N;
+use OCP\INavigationManager;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+use OC\CapabilitiesManager;
+use Throwable;
 
 final class Application extends App implements IBootstrap {
     public const APP_ID = 'flz_data_protection';
@@ -82,6 +91,26 @@ final class Application extends App implements IBootstrap {
         $context->registerServiceAlias(RetentionExecutionProfileStatus::class, RetentionExecutionActivationService::class);
         $context->registerServiceAlias(RiskScopeAuthorizationRepositoryInterface::class, RiskScopeAuthorizationRepository::class);
         $context->registerServiceAlias(RetentionHoldRepositoryInterface::class, RetentionHoldRepository::class);
+        // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
+        // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
+        // wird ausschliesslich ueber den nativen CapabilitiesManager gelesen.
+        $context->registerService(StandaloneNavigationListener::class, static function ($c): StandaloneNavigationListener {
+            try {
+                $capabilities = $c->get(CapabilitiesManager::class);
+            } catch (Throwable) {
+                // Kein aufloesbarer CapabilitiesManager: Listener faellt auf leere Capabilities zurueck.
+                $capabilities = null;
+            }
+            return new StandaloneNavigationListener(
+                $c->get(IUserSession::class),
+                $c->get(IAppManager::class),
+                $c->get(INavigationManager::class),
+                $capabilities,
+                $c->get(IURLGenerator::class),
+                $c->get(IL10N::class),
+            );
+        });
+        $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
     }
 
     public function boot(IBootContext $context): void {
