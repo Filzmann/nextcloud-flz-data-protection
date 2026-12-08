@@ -59,7 +59,7 @@ final class RetentionExecutionProfileRepository implements RetentionExecutionPro
         $qb = $this->db->getQueryBuilder();
         $qb->insert(self::TABLE);
         foreach ($this->columns($configuration) as $column => [$value, $type]) {
-            $qb->setValue($column, $qb->createNamedParameter($value, $type));
+            $qb->setValue($column, $qb->createPositionalParameter($value, $type));
         }
         $qb->executeStatement();
 

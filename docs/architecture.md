@@ -333,7 +333,13 @@ ungesperrte Daten werden wieder zur Löschung eingeplant. Unklarer oder
 veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe.
 
 Die lokalen Unit- und Contract-Tests ersetzen nicht die noch offene
-Runtime-Abnahme. Vor einem Releaseurteil sind mindestens frische Installation
+Runtime-Abnahme. **Teilnachweis 2026-12-08 (MariaDB 10.11 / NC 35.0.3.2,
+`tests/retention-v2-ddev-smoke.sh`):** echte Datenbanktransaktion mit Commit,
+Hold blockiert die Löschung, Wiederholung ohne Lost Update (stale),
+manipulierter Ausführungs-Token wird abgelehnt, Koordinator ohne technische
+Aktivierung fail-closed (`blocked`). Dabei wurden benannte Parameter in
+INSERT-VALUES (MariaDB-inkompatibel) in vier Repositories auf positionale
+Parameter umgestellt. Vor einem Releaseurteil sind mindestens frische Installation
 beziehungsweise der nach der Entwicklungsphasenregel erforderliche Reinstall,
 Upgrade, reale Migration, Job-Wiederanlauf, echte Datenbanktransaktion,
 Nebenläufigkeit, Rollback vor Commit, Provider-/Consumer-Kombination und

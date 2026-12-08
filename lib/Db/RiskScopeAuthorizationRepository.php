@@ -58,7 +58,7 @@ final class RiskScopeAuthorizationRepository implements RiskScopeAuthorizationRe
             $qb = $this->db->getQueryBuilder();
             $qb->insert(self::TABLE);
             foreach ($this->columns($row) as $column => [$value, $type]) {
-                $qb->setValue($column, $qb->createNamedParameter($value, $type));
+                $qb->setValue($column, $qb->createPositionalParameter($value, $type));
             }
             $qb->executeStatement();
         } catch (DatabaseException $error) {
