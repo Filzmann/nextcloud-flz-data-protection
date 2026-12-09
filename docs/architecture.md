@@ -339,7 +339,15 @@ Hold blockiert die Löschung, Wiederholung ohne Lost Update (stale),
 manipulierter Ausführungs-Token wird abgelehnt, Koordinator ohne technische
 Aktivierung fail-closed (`blocked`). Dabei wurden benannte Parameter in
 INSERT-VALUES (MariaDB-inkompatibel) in vier Repositories auf positionale
-Parameter umgestellt. Vor einem Releaseurteil sind mindestens frische Installation
+Parameter umgestellt. **Teilnachweis 2026-12-09 (MariaDB 10.11 / NC 35.0.3.2,
+erweiterter Smoke):** Restore-Quarantäne — simulierter Backup-Restore des
+gelöschten Admin-Grants: die wiederhergestellte Freigabe wird nicht
+reaktiviert (`activeFor` liefert `null`), der Datensatz wird erneut als
+Kandidat geplant und in eigener Transaktion erneut gelöscht; außerdem
+Blocker-Nachweis: technische Aktivierung mit überfälliger
+`verification_due_at` erzeugt `technical_verification_due`,
+`executionAvailable` bleibt `false`, Koordinator fail-closed (`blocked`).
+Synthetische Daten aufgeräumt (0 Restzeilen). Vor einem Releaseurteil sind mindestens frische Installation
 beziehungsweise der nach der Entwicklungsphasenregel erforderliche Reinstall,
 Upgrade, reale Migration, Job-Wiederanlauf, echte Datenbanktransaktion,
 Nebenläufigkeit, Rollback vor Commit, Provider-/Consumer-Kombination und

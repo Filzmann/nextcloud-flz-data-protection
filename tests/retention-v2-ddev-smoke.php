@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 // DDEV-Runtime-Smoke für Retention-V2 (DP-09): echte MariaDB-Transaktion, Hold,
 // Token/Stale, Wiederholung ohne Lost-Update, Koordinator fail-closed ohne
-// technische Aktivierung. Synthetische Daten, am Ende aufgeräumt.
+// technische Aktivierung, Restore-Quarantäne (simulierter Backup-Restore:
+// wiederhergestellte Adminfreigabe wird nicht reaktiviert, Datensatz wird
+// erneut geplant und gelöscht) sowie Blocker bei veralteter Restore-Verifikation.
+// Synthetische Daten, am Ende aufgeräumt.
 
 if (PHP_SAPI !== 'cli' || !isset($argv[1]))
 {
@@ -18,8 +21,10 @@ set_exception_handler(static function (Throwable $error): void
     exit(1);
 });
 
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionExecutionProvider;
+use OCA\FlzDataProtection\Service\RetentionExecutionActivationService;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionBatch;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionCandidate;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionRequest;
@@ -76,6 +81,10 @@ $cleanup = static function () use ($db, $seeded, $holds, $policyId): void {
             ->andWhere($qb->expr()->eq('record_ref', $qb->createNamedParameter('admin-grant:' . $id)))
             ->executeStatement();
     }
+    $qb = $db->getQueryBuilder();
+    $qb->delete('flz_dp_retention_exec')
+        ->where($qb->expr()->eq('changed_by', $qb->createNamedParameter('smoke-dpo')))
+        ->executeStatement();
 };
 
 try {
@@ -135,6 +144,57 @@ try {
     $still = $qb->select('id')->from('flz_dp_admin_access')->where($qb->expr()->eq('id', $qb->createNamedParameter($idC, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeQuery()->fetchOne();
     $still !== false || $fail('nicht fälliger Datensatz wurde trotz blocked Koordinator gelöscht');
 
+    // 8. Restore-Quarantäne: simulierter Backup-Restore des soeben gelöschten Datensatzes.
+    $db->executeStatement(
+        'INSERT INTO `*PREFIX*flz_dp_admin_access` (id, target_uid, granted_by, starts_at, ends_at, revoked_at, revoked_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [$idA, 'smoke-a', 'smoke-grantor', $old->sub(new DateInterval('P1D')), $old, $old, 'smoke-revoker', $old],
+        [
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+        ]
+    );
+    $history = Server::get(DataProtectionAdminAccessHistoryRepositoryInterface::class);
+    $history->activeFor('smoke-a', $now) === null || $fail('wiederhergestellte Adminfreigabe darf niemals reaktiviert werden');
+    $page = $provider->plan($request);
+    $refs = array_map(static fn($c) => $c->reference(), $page->candidates());
+    in_array('admin-grant:' . $idA, $refs, true) || $fail('nach Restore wurde der Datensatz nicht erneut als Kandidat eingeplant: ' . json_encode($refs));
+    $result = $provider->execute(new RetentionExecutionBatch($request, $page->candidates()));
+    in_array('admin-grant:' . $idA, $result->deletedReferences(), true) || $fail('wiederhergestellter Datensatz wurde nicht erneut gelöscht: ' . json_encode($result->deletedReferences()));
+    $qb = $db->getQueryBuilder();
+    $gone = $qb->select('id')->from('flz_dp_admin_access')->where($qb->expr()->eq('id', $qb->createNamedParameter($idA, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeQuery()->fetchOne();
+    $gone === false || $fail('wiederhergestellter Datensatz existiert nach erneutem DELETE noch');
+
+    // 9. Veraltete Restore-/Backup-Verifikation stoppt weitere DELETE-Läufe (fail-closed).
+    $recommended = (new ReflectionClass(RetentionExecutionActivationService::class))->getConstant('RECOMMENDED_POLICY_IDS');
+    $db->executeStatement(
+        'INSERT INTO `*PREFIX*flz_dp_retention_exec` (revision, enabled, approved_policy_ids, backup_regular_days, backup_buffer_days, backup_verified_at, restore_verified_at, verification_due_at, changed_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [1, true, json_encode($recommended, JSON_THROW_ON_ERROR), 30, 5, $now->sub(new DateInterval('P30D')), $now->sub(new DateInterval('P30D')), $now->sub(new DateInterval('P1D')), 'smoke-dpo', $now->sub(new DateInterval('P30D'))],
+        [
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_BOOL,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR,
+            \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_DATETIME_IMMUTABLE,
+        ]
+    );
+    $activation = Server::get(RetentionExecutionActivationService::class);
+    $status = $activation->status();
+    in_array('technical_verification_due', $status['blockers'] ?? [], true) || $fail('veraltete Verifikation erzeugt nicht den Blocker technical_verification_due: ' . json_encode($status['blockers'] ?? null));
+    ($status['executionAvailable'] ?? true) === false || $fail('veraltete Verifikation darf executionAvailable nicht erlauben');
+    $run = $coordinator->run($now->format(DATE_ATOM));
+    (($run['status'] ?? null) === 'blocked') || $fail('Koordinator trotz veralteter Verifikation nicht blocked: ' . json_encode($run['status'] ?? null));
+
     echo json_encode([
         'plan_candidates' => 2,
         'hold_blocked' => 'admin-grant:' . $idA,
@@ -142,6 +202,12 @@ try {
         'repeat_stale' => true,
         'tampered_token_stale' => true,
         'coordinator_blocked_without_activation' => true,
+        'restore_quarantine' => [
+            'restored_grant_not_reactivated' => true,
+            'restored_record_replanned' => true,
+            'restored_record_deleted_again' => 'admin-grant:' . $idA,
+        ],
+        'stale_verification_blocker' => 'technical_verification_due',
         'db' => 'mariadb-runtime',
     ], JSON_THROW_ON_ERROR), PHP_EOL;
     echo "RETENTION-V2-DDEV-SMOKE OK", PHP_EOL;

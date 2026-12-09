@@ -61,7 +61,7 @@ Kompatibilitätsbehauptungen.
 
 - Aufgabe: Store-Release nach Freigabe durch Simon; Retention-V2 (DP-09, löschend mit Holds/Restore-Quarantäne) ausrollen; Haftung für die Vollständigkeit der Art.-15-Auskunft klären.
 - Begründung: Art.-15-Auskunft + Retention innerhalb der eigenen Nextcloud ohne Datenabfluss ist die unbesetzte NC-Lücke gegenüber externen DSMS (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/roadmap-empfehlungen.md`).
-- Status: offen. Stand 08.12.2026: Zertifikats-PR #1573 gestellt (DCO grün) — wartet auf Merge. Retention-V2: Runtime-Smoke auf MariaDB bestanden (Transaktion, Hold, Token/Stale, Koordinator fail-closed; `tests/retention-v2-ddev-smoke.sh`, plus Fix benannter INSERT-Parameter in 4 Repositories). Verbleibend: Restore-Quarantäne auf der DB-Matrix, dann Store-Release (Freigabe Simon).
+- Status: offen. Stand 09.12.2026: Zertifikats-PR #1573 gestellt (DCO grün) — wartet auf Merge. Retention-V2: Runtime-Smoke auf MariaDB bestanden (Transaktion, Hold, Token/Stale, Koordinator fail-closed; `tests/retention-v2-ddev-smoke.sh`, plus Fix benannter INSERT-Parameter in 4 Repositories). Restore-Quarantäne 09.12.2026 auf MariaDB (DDEV, NC 35.0.3.2) nachgewiesen: simulierter Restore reaktiviert die Adminfreigabe nicht, der Datensatz wird erneut geplant und gelöscht; überfällige technische Verifikation (`technical_verification_due`) blockiert DELETE-Läufe fail-closed. Verbleibend: Restore-Quarantäne auf den übrigen Zeilen der unterstützten DB-Matrix (PostgreSQL/SQLite — eigener DDEV-Lauf, Freigabe), dann Store-Release (Freigabe Simon, vorerst zurückgehalten).
 - Gate: Freigabe Simon
 
 ### MKT-DP-03 – Produktgrenze dokumentieren (kein VVT/DSFA/Incident-Modul)
