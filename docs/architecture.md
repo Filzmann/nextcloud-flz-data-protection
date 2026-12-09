@@ -10,6 +10,43 @@ Auskunfts-, Policy- und Adminfreigabedienstes. Die IKT-Administration
 verantwortet nur Plattformbetrieb und Sicherung und erhält daraus keinen
 fachlichen Datenzugriff.
 
+Die Bedienoberfläche konsumiert zustandslose UI-Primitive (ARIA-Tablist über
+`shared.ui.Tabs`, Overlay/Warn-Trigger) ausschließlich aus dem app-lokal
+gebündelten flz_shared-Browser-Paket (`js/shared`, Paket 0.4.0, Lock in
+`js/shared/flz-shared.lock.json`). Sichtbare Bedienung, Tastaturverhalten und
+serverseitig gerenderte Initialzustände bleiben dabei unverändert; App-CSS
+enthält keine fachfremden Präfixe mehr.
+
+### Produktgrenze: kein VVT-/DSFA-/Incident-Modul
+
+Produktentscheidung (festgehalten 2026-12-06): Das Data Protection Center
+entwickelt kein Verzeichnis von Verarbeitungstätigkeiten (VVT), keine
+Datenschutz-Folgenabschätzung (DSFA) und kein Incident-Management-Modul. Der
+DSMS-Markt ist dicht besetzt (KMU-Kernmodule ca. 2.000–12.000 EUR/Jahr), und
+bestehende Nextcloud-Apps ersetzen kein VVT/DSFA. Der Produktumfang bleibt auf
+providerbasierte Datenauskunft (Art. 15), Berechtigungs-Audit (Consumer der
+Berechtigungsmatrix), Admin-Freigabe/Audit und Retention-Koordination
+begrenzt.
+
+## Governance (Entscheidung Simon, 2026-12-06)
+
+Die offenen Governance-Fragen aus ADR 0002 („Nicht entschieden") sind geklärt:
+
+- **Maintainer-Kreis:** Simon Beyer / Filzmann Software ist alleiniger
+  Maintainer. Lizenz bleibt AGPL; Veröffentlichung im Nextcloud App Store
+  bleibt Gratis-Distributionskanal, Monetarisierung ausschließlich über
+  Dienstleistungen (analog Suite-Entscheidung 2026-11-29).
+- **Minimale NC-Version:** NC 33. Der deklarierte Supportbereich ist
+  NC 33–35; `min-version` wird nicht automatisch angehoben, `max-version`
+  nur nach bestandener Kompatibilitätsprüfung (Skill
+  `verify-nextcloud-future-compatibility`).
+- **OCP-Upstream des öffentlichen V1-Vertrags:** Der Vertrag
+  `OCA\FlzDataProtection\PublicApi\V1` bleibt app-eigener öffentlicher
+  Vertrag. Ein Upstream in OCP wird nicht aktiv betrieben; ein API-Review
+  mit dem Nextcloud-Team wird erst im Zuge einer Store-Publikation
+  angestrebt. Bis dahin bleibt der Vertrag versioniert und additive
+  erweiterbar (bestehende Routen/Felder bleiben kompatibel).
+
 ## Providergrenze
 
 - Die Registry entdeckt aktivierte, kompatible Provider über den öffentlichen
@@ -296,7 +333,21 @@ ungesperrte Daten werden wieder zur Löschung eingeplant. Unklarer oder
 veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe.
 
 Die lokalen Unit- und Contract-Tests ersetzen nicht die noch offene
-Runtime-Abnahme. Vor einem Releaseurteil sind mindestens frische Installation
+Runtime-Abnahme. **Teilnachweis 2026-12-08 (MariaDB 10.11 / NC 35.0.3.2,
+`tests/retention-v2-ddev-smoke.sh`):** echte Datenbanktransaktion mit Commit,
+Hold blockiert die Löschung, Wiederholung ohne Lost Update (stale),
+manipulierter Ausführungs-Token wird abgelehnt, Koordinator ohne technische
+Aktivierung fail-closed (`blocked`). Dabei wurden benannte Parameter in
+INSERT-VALUES (MariaDB-inkompatibel) in vier Repositories auf positionale
+Parameter umgestellt. **Teilnachweis 2026-12-09 (MariaDB 10.11 / NC 35.0.3.2,
+erweiterter Smoke):** Restore-Quarantäne — simulierter Backup-Restore des
+gelöschten Admin-Grants: die wiederhergestellte Freigabe wird nicht
+reaktiviert (`activeFor` liefert `null`), der Datensatz wird erneut als
+Kandidat geplant und in eigener Transaktion erneut gelöscht; außerdem
+Blocker-Nachweis: technische Aktivierung mit überfälliger
+`verification_due_at` erzeugt `technical_verification_due`,
+`executionAvailable` bleibt `false`, Koordinator fail-closed (`blocked`).
+Synthetische Daten aufgeräumt (0 Restzeilen). Vor einem Releaseurteil sind mindestens frische Installation
 beziehungsweise der nach der Entwicklungsphasenregel erforderliche Reinstall,
 Upgrade, reale Migration, Job-Wiederanlauf, echte Datenbanktransaktion,
 Nebenläufigkeit, Rollback vor Commit, Provider-/Consumer-Kombination und

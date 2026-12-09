@@ -1,5 +1,5 @@
 <?php
-script('flz_data_protection', ['retention-view', 'shared/overlay', 'admin-access', 'retention-policy', 'retention-execution-profile', 'risk-scope-authorization', 'admin', 'main']);
+script('flz_data_protection', ['retention-view', 'shared/overlay', 'admin-access', 'retention-policy', 'retention-execution-profile', 'risk-scope-authorization', 'admin', 'shared/tabs', 'main']);
 style('flz_data_protection', 'style');
 $showSettings = ($_['canConfigureAdminHistoryRetention'] ?? false)
     || ($_['canConfigureRetentionExecutionProfile'] ?? false)

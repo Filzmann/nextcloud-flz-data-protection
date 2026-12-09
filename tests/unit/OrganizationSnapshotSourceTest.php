@@ -22,6 +22,11 @@ $sourceApps = new class implements IAppManager
         }
         return in_array($appId, $this->enabled, true);
     }
+
+    public function isEnabledForUser(string $appId, ?\OCP\IUser $user = null): bool
+    {
+        return $this->isInstalled($appId);
+    }
 };
 $sourceLogger = new class implements \Psr\Log\LoggerInterface
 {
@@ -78,6 +83,11 @@ $modernSourceApps = new class implements IAppManager
             throw new RuntimeException('SYNTHETIC-SENSITIVE-PAYLOAD');
         }
         return $this->enabled && $appId === 'flz_organization';
+    }
+
+    public function isEnabledForUser(string $appId, ?\OCP\IUser $user = null): bool
+    {
+        return $this->isEnabledForAnyone($appId);
     }
 };
 $modernNativeSource = new FlzOrganizationSnapshotSource($modernSourceApps, $sourceLogger);

@@ -9,6 +9,15 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ### FLZ-DP-NC-COMPAT – RC-Kompatibilität und Zukunftsobergrenze nachweisen
 
+Erledigt 2026-12-07 (portfolioweiter RC-Gate, RC=0 2026-12-07T21:30:46Z): fresh
+NC 33.0.11/34.0.6/35.0.3/36-master + Upgrades 33→34, 34→35, 35→36, alle Stages
+grün, alle 18 Apps; diese App gepinnt auf `c370f87` (= aktuelles HEAD).
+Evidence `/home/filzmann/br-compat-gate/work/evidence-rc-20261208/` (Manifest
+mit gepinnten Commits), Gate-Log `work/gate-pm-20261208.log`. Deklarierte Range
+33–35 vollständig nachgewiesen; NC36-master grün als Zukunftsobergrenze
+(`max-version` bleibt 35). Erneuter lückenloser Nachweis beim nächsten
+veröffentlichungsfähigen RC.
+
 Die `min-version` muss beim Release Candidate die aktuelle, autoritativ
 ermittelte openDesk-Nextcloud-Hauptversion abdecken. Erst beim Erstellen eines
 veröffentlichungsfähigen RC wird jeder deklarierte Major lückenlos geprüft:
@@ -39,3 +48,24 @@ Kompatibilitätsbehauptungen.
    activation. Before deleting that documentation history, decide its own
    retention, Art.-15, hold and backup treatment; it never blocks or enables
    V2 execution.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flz_data_protection.md, review-2026-12-06.md)
+
+### MKT-DP-01 – ADR-0002-Governance klären
+
+- Aufgabe: ADR-0002-Governance klären (Maintainer-Kreis, min. NC-Version, OCP-Upstream) — Voraussetzung für Store-Release und Vermarktung.
+- Begründung: Die Governance-Klärung nach ADR 0002 ist explizite Vorbedingung für das Compliance-Bundle und jeden Store-Release (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
+- Status: geklärt 2026-12-06 (Entscheidung Simon) — Maintainer-Kreis Simon Beyer/Filzmann Software (AGPL, Store gratis, Monetarisierung über Dienstleistungen), min. NC-Version 33 (Supportbereich 33–35), kein aktiver OCP-Upstream des V1-Vertrags (API-Review erst bei Store-Publikation). Dokumentiert in `docs/architecture.md` Abschnitt „Governance". Verbleibend: Store-Release selbst (MKT-DP-02). Gate: Freigabe Simon.
+
+### MKT-DP-02 – Store-Release, Retention-V2, Art.-15-Haftung
+
+- Aufgabe: Store-Release nach Freigabe durch Simon; Retention-V2 (DP-09, löschend mit Holds/Restore-Quarantäne) ausrollen; Haftung für die Vollständigkeit der Art.-15-Auskunft klären.
+- Begründung: Art.-15-Auskunft + Retention innerhalb der eigenen Nextcloud ohne Datenabfluss ist die unbesetzte NC-Lücke gegenüber externen DSMS (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/roadmap-empfehlungen.md`).
+- Status: offen. Stand 09.12.2026: Zertifikats-PR #1573 gestellt (DCO grün) — wartet auf Merge. Retention-V2: Runtime-Smoke auf MariaDB bestanden (Transaktion, Hold, Token/Stale, Koordinator fail-closed; `tests/retention-v2-ddev-smoke.sh`, plus Fix benannter INSERT-Parameter in 4 Repositories). Restore-Quarantäne 09.12.2026 auf MariaDB (DDEV, NC 35.0.3.2) nachgewiesen: simulierter Restore reaktiviert die Adminfreigabe nicht, der Datensatz wird erneut geplant und gelöscht; überfällige technische Verifikation (`technical_verification_due`) blockiert DELETE-Läufe fail-closed. Verbleibend: Restore-Quarantäne auf den übrigen Zeilen der unterstützten DB-Matrix (PostgreSQL/SQLite — eigener DDEV-Lauf, Freigabe), dann Store-Release (Freigabe Simon, vorerst zurückgehalten).
+- Gate: Freigabe Simon
+
+### MKT-DP-03 – Produktgrenze dokumentieren (kein VVT/DSFA/Incident-Modul)
+
+- Aufgabe: Produktgrenze dokumentieren: kein VVT/DSFA/Incident-Modul entwickeln (DSMS-Markt dicht besetzt, KMU-Kernmodule 2.000–12.000 EUR/Jahr).
+- Begründung: Der DSMS-Markt ist mit 2.000–12.000 EUR/Jahr für KMU-Kernmodule dicht besetzt und bestehende NC-Apps ersetzen kein VVT/DSFA (Parent `docs/market-analysis/produkte/flz_data_protection.md`, `docs/market-analysis/marktgroessen-preise.md`).
+- Status: dokumentiert 2026-12-06 in `docs/architecture.md` (Abschnitt „Produktgrenze: kein VVT-/DSFA-/Incident-Modul“).

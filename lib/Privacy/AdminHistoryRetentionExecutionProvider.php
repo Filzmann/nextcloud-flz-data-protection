@@ -8,7 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\FlzDataProtection\AppInfo\Application;
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
-use OCA\FlzDataProtection\Db\ExecutableTemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionBatch;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionCandidate;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionPage;
@@ -22,7 +22,7 @@ use Throwable;
 
 final class AdminHistoryRetentionExecutionProvider implements RetentionExecutionProvider {
     public const POLICY_ID='temporary_admin_access_history_delete';
-    public function __construct(private ExecutableTemporaryAdminAccessRepositoryInterface $repository,private RetentionHoldRepositoryInterface $holds,private IDBConnection $db){}
+    public function __construct(private DataProtectionAdminAccessHistoryRepositoryInterface $repository,private RetentionHoldRepositoryInterface $holds,private IDBConnection $db){}
     public function descriptor():RetentionExecutionProviderDescriptor{return new RetentionExecutionProviderDescriptor(Application::APP_ID,'Datenschutz-Center','2.0',100);}
     public function policies():array{return[new RetentionExecutionPolicy(self::POLICY_ID,'Adminfreigabehistorie','Vollständige Löschung sechs Monate nach tatsächlichem Ende','COMPLETED_AT','P6M','DELETE','2.0')];}
     public function plan(RetentionExecutionRequest $request):RetentionExecutionPage{$this->assertRequest($request);$cutoff=(new DateTimeImmutable($request->evaluatedAt()))->sub(new DateInterval('P6M'));$rows=$this->repository->endedBefore($cutoff,$request->limit()*2,0);$candidates=[];$held=[];foreach($rows as$row){$end=$this->actualEnd($row);$ref='admin-grant:'.$row['id'];if($this->holds->activeFor(self::POLICY_ID,$ref)!==null){$held[]=$ref;continue;}$candidates[]=new RetentionExecutionCandidate(self::POLICY_ID,$ref,$end->format(DATE_ATOM),'DELETE','2.0',$this->token($ref,$end));if(count($candidates)>=$request->limit())break;}return new RetentionExecutionPage($candidates,$held);}

@@ -6,7 +6,7 @@ namespace OCA\FlzDataProtection\Controller;
 
 use OCA\FlzDataProtection\AppInfo\Application;
 use OCA\FlzDataProtection\Service\RetentionAccessService;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessService;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCA\FlzDataProtection\Service\AdminHistoryRetentionPolicyService;
 use OCA\FlzDataProtection\Service\RetentionExecutionProfileService;
 use OCA\FlzDataProtection\Service\RetentionExecutionActivationService;
@@ -23,7 +23,7 @@ final class PageController extends Controller {
     public function __construct(
         IRequest $request,
         private RetentionAccessService $retentionAccess,
-        private TemporaryAdminAccessService $adminAccess,
+        private TemporaryAdminAccessManager $adminAccess,
         private AdminHistoryRetentionPolicyService $adminHistoryRetention,
         private RetentionExecutionProfileService $retentionExecutionProfile,
         private RetentionExecutionActivationService $retentionExecutionActivation,
@@ -38,7 +38,8 @@ final class PageController extends Controller {
     #[NoCSRFRequired]
     public function index(): TemplateResponse {
         $canManageAdminAccess = $this->adminAccess->canManageGrants();
-        $canReadAdminAccessHistory = $this->adminAccess->canReadHistory();
+        // Das getrennte Historienleserecht bleibt app-lokal an PermissionAssignmentsService gebunden.
+        $canReadAdminAccessHistory = $this->authorization->has(PermissionAssignmentsService::TEMPORARY_ADMIN_ACCESS_HISTORY_READ);
         $showMissingAdminGrant = $this->adminAccess->currentAdminNeedsGrant();
         $canConfigureRetentionExecutionProfile = $this->retentionExecutionProfile->canConfigure();
         $canConfigurePermissionAssignments = $this->authorization->has(PermissionAssignmentsService::PERMISSION_ASSIGNMENTS_CONFIGURE);

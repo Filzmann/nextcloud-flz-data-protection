@@ -14,7 +14,7 @@ namespace OCP {
 namespace OCP\AppFramework\Utility { interface ITimeFactory { public function now(): \DateTimeImmutable; } }
 
 namespace {
-    use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+    use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
     use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionProvider;
     use OCA\FlzDataProtection\PublicApi\V1\RetentionPreviewRequest;
     use OCA\FlzDataProtection\Service\AdminHistoryRetentionPolicyService;
@@ -70,13 +70,16 @@ namespace {
         throw new RuntimeException('Review wird nicht als eigene Version protokolliert.');
     }
 
-    $repository = new class implements TemporaryAdminAccessRepositoryInterface {
+    $repository = new class implements DataProtectionAdminAccessHistoryRepositoryInterface {
         public array $previewRequests = [];
         public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array { return []; }
         public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool { return false; }
         public function activeFor(string $targetUid, DateTimeImmutable $at): ?array { return null; }
         public function history(): array { return []; }
-        public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
+        public function historyForUid(string $uid, int $limit): array { return []; }
+        public function historyForUidAsOf(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
+        public function findForUpdate(int $id): ?array { return null; }
+        public function deleteIfActualEnd(int $id, DateTimeImmutable $actualEnd): bool { return false; }
         public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array {
             $this->previewRequests[] = [$cutoff->format(DATE_ATOM), $limit, $offset];
             return [[

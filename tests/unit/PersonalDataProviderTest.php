@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionProfileRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionActivationRepositoryInterface;
 use OCA\FlzDataProtection\Privacy\DataProtectionPersonalDataProvider;
@@ -14,13 +14,14 @@ use OCA\FlzDataProtection\Service\AdminHistoryRetentionPolicyService;
 use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
 use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 
-$repository = new class implements TemporaryAdminAccessRepositoryInterface {
+$repository = new class implements DataProtectionAdminAccessHistoryRepositoryInterface {
     public array $requests = [];
     public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array { return []; }
     public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool { return false; }
     public function activeFor(string $targetUid, DateTimeImmutable $at): ?array { return null; }
     public function history(): array { return []; }
-    public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array {
+    public function historyForUid(string $uid, int $limit): array { return []; }
+    public function historyForUidAsOf(string $uid, int $limit, DateTimeImmutable $asOf): array {
         $this->requests[] = [$uid, $limit, $asOf];
         return [[
             'id' => 17,
@@ -34,6 +35,8 @@ $repository = new class implements TemporaryAdminAccessRepositoryInterface {
         ]];
     }
     public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function findForUpdate(int $id): ?array { return null; }
+    public function deleteIfActualEnd(int $id, DateTimeImmutable $actualEnd): bool { return false; }
 };
 $config = new class implements OCP\IAppConfig {
     public array $values = [];
@@ -141,13 +144,16 @@ if ($activationEntry->reference() !== 'data-protection:retention-execution-activ
 $foreign = $provider->collect(new PersonalDataRequest(new DataSubjectRef('external-applicant', 'subject-17'), 'de', 'access-report', 20, []));
 if ($foreign->status() !== 'not_applicable' || count($repository->requests) !== 1) throw new RuntimeException('Nicht unterstützter Subject-Typ löst eine Datenabfrage aus.');
 
-$emptyAdminHistory = new class implements TemporaryAdminAccessRepositoryInterface {
+$emptyAdminHistory = new class implements DataProtectionAdminAccessHistoryRepositoryInterface {
     public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array { return []; }
     public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool { return false; }
     public function activeFor(string $targetUid, DateTimeImmutable $at): ?array { return null; }
     public function history(): array { return []; }
-    public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
+    public function historyForUid(string $uid, int $limit): array { return []; }
+    public function historyForUidAsOf(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
     public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function findForUpdate(int $id): ?array { return null; }
+    public function deleteIfActualEnd(int $id, DateTimeImmutable $actualEnd): bool { return false; }
 };
 $manyProfiles = new class implements RetentionExecutionProfileRepositoryInterface {
     public function latest(): ?array { return null; }

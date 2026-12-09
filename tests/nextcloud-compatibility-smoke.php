@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use OCA\FlzDataProtection\Service\RetentionAccessService;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessService;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 
 return [
     'providerRegistrations' => [
@@ -20,7 +20,7 @@ return [
     'preGrantUiStatuses' => [200],
     'postGrantUiStatuses' => [200],
     'grantService' => TemporaryAdminAccessService::class,
-    'grantManagerGroups' => static fn(): array => [TemporaryAdminAccessService::GRANT_MANAGER_GROUP],
+    'grantManagerGroups' => static fn(): array => ['Datenschutzbeauftragte'],
     'permissionProbe' => static fn(string $uid): bool => OCP\Server::get(RetentionAccessService::class)
         ->canReview(),
     'apiSmokes' => [

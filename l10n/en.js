@@ -2,6 +2,8 @@ OC.L10N.register(
     "flz_data_protection",
     {
     " Automatische Löschung aktivieren" : " Enable automatic deletion",
+    "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL)." : "Aggregates transparent personal-data reports through public, versioned provider contracts without directly accessing data owned by other apps.\n\nAll data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL).",
+    "Datenauskunft und Retention, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server" : "Data access and retention, GDPR-compliant, self-hosted on your own Nextcloud server",
     "Ein Abdeckungsprofil erfordert mindestens einen erwarteten Provider." : "A coverage profile requires at least one expected provider.",
     "Ein Provider-Cursor muss zwischen Seiten fortschreiten." : "A provider cursor must progress between pages.",
     "Anfrage fehlgeschlagen." : "Request failed.",
@@ -65,6 +67,7 @@ OC.L10N.register(
     "Eine Rollenzuordnung ist ungültig." : "A role assignment is invalid.",
     "Einstellungen konnten nicht gespeichert werden." : "Settings could not be saved.",
     "Empfängerkategorien" : "Recipient categories",
+    "Filzmann Datenschutz-Center" : "Filzmann Data Protection Center",
     "Leerer Retention-Richtlinienkatalog." : "Empty retention policy catalog.",
     "Ausführungscharge stimmt nicht mit ihrem Testlauf überein." : "Execution batch does not match its dry run.",
     "Fehlgeschlagen" : "Failed",
@@ -226,7 +229,5 @@ OC.L10N.register(
     "{label}: unterschiedliche gespeicherte Angaben" : "{label}: differing stored details",
     "{reference}: {reason} ({action})" : "{reference}: {reason} ({action})",
     "{summary}: {count}-mal protokolliert." : "{summary}: logged {count} times.",
-    "Providerbasierte Datenauskunft und Retention-Koordination für Nextcloud." : "Provider-based personal data access and retention coordination for Nextcloud.",
-    "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps." : "Aggregates transparent personal-data reports through public, versioned provider contracts without directly accessing data owned by other apps.",
 },
 "nplurals=2; plural=(n != 1);");

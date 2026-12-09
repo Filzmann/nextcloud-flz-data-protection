@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzDataProtection\Service;
 
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 

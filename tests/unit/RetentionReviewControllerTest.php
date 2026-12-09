@@ -14,7 +14,7 @@ use OCA\FlzDataProtection\PublicApi\V1\RetentionProviderDescriptor;
 use OCA\FlzDataProtection\Service\RetentionAccessService;
 use OCA\FlzDataProtection\Service\RetentionPreviewAggregator;
 use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessChecker;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\AppFramework\Http\Http;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
