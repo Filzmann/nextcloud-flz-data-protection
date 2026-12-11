@@ -52,6 +52,11 @@ $repository = new class implements RetentionExecutionActivationRepositoryInterfa
         $this->rows[] = $configuration;
         return $configuration;
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $groups = new class implements IGroupManager {
     public function isAdmin(string $uid): bool { return $uid === 'operator'; }
@@ -79,6 +84,8 @@ $recommended = [
     'flzrooms:room_booking_delete',
     'flzrooms:temporary_admin_access_history_delete',
     'flz_data_protection:temporary_admin_access_history_delete',
+    'flz_data_protection:retention_execution_activation_revision_delete',
+    'flz_data_protection:retention_execution_profile_revision_delete',
 ];
 
 $initial = $service->status();
