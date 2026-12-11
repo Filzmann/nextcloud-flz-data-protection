@@ -110,9 +110,7 @@ final class RetentionExecutionActivationRepository implements RetentionExecution
         $query = $qb->select('*')
             ->from(self::TABLE)
             ->where($qb->expr()->eq('revision', $qb->createNamedParameter($revision, IQueryBuilder::PARAM_INT)));
-        if (method_exists($query, 'forUpdate')) {
-            $query->forUpdate();
-        }
+        $this->lockForUpdate($query);
         $row = $query->executeQuery()->fetchAssociative();
         return $row === false ? null : $this->mapRow($row);
     }
@@ -181,5 +179,20 @@ final class RetentionExecutionActivationRepository implements RetentionExecution
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * SELECT ... FOR UPDATE nur auf Plattformen mit Row-Locking; SQLite
+     * unterstützt kein FOR UPDATE und würde sonst die Transaktion brechen.
+     */
+    private function lockForUpdate(\OCP\DB\QueryBuilder\IQueryBuilder $query): void {
+        if (!method_exists($query, 'forUpdate') || !method_exists($this->db, 'getDatabasePlatform')) {
+            return;
+        }
+        $platform = $this->db->getDatabasePlatform();
+        if ($platform instanceof \Doctrine\DBAL\Platforms\SqlitePlatform) {
+            return;
+        }
+        $query->forUpdate();
     }
 }
