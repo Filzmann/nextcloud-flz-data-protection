@@ -93,6 +93,11 @@ $executionProfiles = new class implements RetentionExecutionProfileRepositoryInt
             ],
         ];
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $executionActivations = new class implements RetentionExecutionActivationRepositoryInterface {
     public function latest(): ?array { return null; }
@@ -107,6 +112,11 @@ $executionActivations = new class implements RetentionExecutionActivationReposit
             'createdAt'=>new DateTimeImmutable('2026-09-25T10:00:00+00:00'),
         ]] : [];
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $provider = new DataProtectionPersonalDataProvider($repository, $retentionPolicy, $executionProfiles, $executionActivations);
 $subject = new DataSubjectRef('nextcloud-user', 'subject-17');
@@ -177,6 +187,11 @@ $manyProfiles = new class implements RetentionExecutionProfileRepositoryInterfac
         }
         return array_slice($rows, $offset, $limit);
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $blankConfig = clone $config;
 $blankConfig->values = [];
@@ -188,6 +203,10 @@ $pagedProvider = new DataProtectionPersonalDataProvider(
         public function latest(): ?array { return null; }
         public function history(): array { return []; }
         public function appendIfCurrent(array $configuration, int $expectedRevision): array { return $configuration; }
+        public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+        public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+        public function findRevisionForUpdate(int $revision): ?array { return null; }
+        public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
         public function historyForUid(string $uid, int $limit, int $offset, DateTimeImmutable $asOf): array { return []; }
     },
 );
