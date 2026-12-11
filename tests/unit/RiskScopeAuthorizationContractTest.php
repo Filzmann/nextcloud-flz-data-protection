@@ -6,6 +6,8 @@ use OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\ScopeAuthorizationQueryEvent;
 use OCA\FlzDataProtection\Listener\ScopeAuthorizationQueryListener;
 use OCA\FlzDataProtection\Service\RiskScopeAuthorizationService;
+use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
+use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -25,6 +27,14 @@ $repository = new class implements RiskScopeAuthorizationRepositoryInterface {
     }
     public function history(string $scopeId): array {
         return array_values(array_filter($this->rows, static fn(array $row): bool => $row['scopeId'] === $scopeId));
+    }
+    public function hasConfirmedDpoAuthorization(): bool {
+        foreach ($this->rows as $row) {
+            if (!empty($row['dpoConfirmed'])) {
+                return true;
+            }
+        }
+        return false;
     }
     public function appendIfCurrent(array $configuration, int $expectedRevision): array {
         $actualRevision = (int)($this->latest($configuration['scopeId'])['revision'] ?? 0);
@@ -58,15 +68,22 @@ $clock = new class implements ITimeFactory {
     public function now(): DateTimeImmutable { return $this->value; }
 };
 
-$service = new RiskScopeAuthorizationService($repository, $groups, $session, $clock);
-$scope = ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
+$permissionChecker = new class($session) implements DataProtectionPermissionChecker {
+    public function __construct(private IUserSession $session) {}
+    public function has(string $permission): bool {
+        return $permission === PermissionAssignmentsService::RISK_SCOPE_CONFIGURE
+            && $this->session->getUser()?->getUID() === 'privacy-reviewer';
+    }
+};
+$service = new RiskScopeAuthorizationService($repository, $session, $clock, $permissionChecker);
+$scope = ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
 $version = ScopeAuthorizationQueryEvent::CONTRACT_VERSION;
 
 $empty = $service->status();
 $assertSame(true, $empty['performanceMonitoringProhibited'], 'Das Kontrollverbot muss eine unveränderliche Produktgrenze sein.');
 $assertSame(false, $empty['scopes'][$scope]['authorized'], 'Ein unkonfigurierter Scope muss gesperrt starten.');
 $assertSame('configuration_missing', $empty['scopes'][$scope]['status'], 'Der fehlende Instanzstand muss neutral diagnostizierbar sein.');
-$assertSame(false, $service->isAuthorized('flzroom', $scope, $version), 'Ein fehlender Scope wurde freigegeben.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, $version), 'Ein fehlender Scope wurde freigegeben.');
 
 $configuration = [
     'scopeId' => $scope,
@@ -93,12 +110,12 @@ $session->uid = 'privacy-reviewer';
 $saved = $service->save($configuration);
 $assertSame(1, $saved['scopes'][$scope]['configuration']['revision'], 'Die erste Scope-Konfiguration muss Revision 1 erhalten.');
 $assertSame(true, $saved['scopes'][$scope]['authorized'], 'Eine wirksame DPO-bestätigte Konfiguration wurde nicht freigegeben.');
-$assertSame(true, $service->isAuthorized('flzroom', $scope, $version), 'Der autorisierte Pilot-Consumer wurde abgewiesen.');
-$assertSame(false, $service->isAuthorized('other_app', $scope, $version), 'Ein fremder Consumer konnte den flzroom-Scope verwenden.');
-$assertSame(false, $service->isAuthorized('flzroom', 'unknown.scope', $version), 'Ein unbekannter Scope wurde freigegeben.');
-$assertSame(false, $service->isAuthorized('flzroom', $scope, '2.0'), 'Eine inkompatible Vertragsversion wurde freigegeben.');
+$assertSame(true, $service->isAuthorized('flzrooms', $scope, $version), 'Der autorisierte Pilot-Consumer wurde abgewiesen.');
+$assertSame(false, $service->isAuthorized('other_app', $scope, $version), 'Ein fremder Consumer konnte den flzrooms-Scope verwenden.');
+$assertSame(false, $service->isAuthorized('flzrooms', 'unknown.scope', $version), 'Ein unbekannter Scope wurde freigegeben.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, '2.0'), 'Eine inkompatible Vertragsversion wurde freigegeben.');
 
-$event = new ScopeAuthorizationQueryEvent('flzroom', $scope, $version);
+$event = new ScopeAuthorizationQueryEvent('flzrooms', $scope, $version);
 (new ScopeAuthorizationQueryListener($service))->handle($event);
 $assertSame('authorized', $event->status(), 'Der öffentliche Providervertrag liefert keinen neutralen Allow-Status.');
 $assertSame(true, $event->isAuthorized(), 'Der öffentliche Providervertrag gibt den wirksamen Scope nicht frei.');
@@ -108,13 +125,13 @@ foreach (['policyRevision', 'authorizationReference', 'effectiveAt', 'expiresAt'
     }
 }
 
-$incompatible = new ScopeAuthorizationQueryEvent('flzroom', $scope, '2.0');
+$incompatible = new ScopeAuthorizationQueryEvent('flzrooms', $scope, '2.0');
 (new ScopeAuthorizationQueryListener($service))->handle($incompatible);
 $assertSame('incompatible', $incompatible->status(), 'Eine inkompatible Vertragsversion bleibt nicht explizit gesperrt.');
 $assertSame(false, $incompatible->isAuthorized(), 'Eine inkompatible Vertragsversion wurde freigegeben.');
 
 $clock->value = new DateTimeImmutable('2027-10-01T09:00:00+00:00');
-$assertSame(false, $service->isAuthorized('flzroom', $scope, $version), 'Der Scope bleibt am Ablaufzeitpunkt aktiv.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, $version), 'Der Scope bleibt am Ablaufzeitpunkt aktiv.');
 $assertSame('expired', $service->status()['scopes'][$scope]['status'], 'Ein abgelaufener Scope ist nicht neutral diagnostizierbar.');
 $clock->value = new DateTimeImmutable('2026-10-01T10:00:00+00:00');
 
@@ -137,16 +154,16 @@ foreach ([
 $disabled = $service->save([...$configuration, 'enabled' => false, 'expectedRevision' => 1]);
 $assertSame(false, $disabled['scopes'][$scope]['authorized'], 'Ein deaktivierter Scope wurde freigegeben.');
 $assertSame('disabled', $disabled['scopes'][$scope]['status'], 'Eine Deaktivierung ist nicht neutral diagnostizierbar.');
-$assertSame(false, $service->isAuthorized('flzroom', $scope, $version), 'Ein deaktivierter Scope wurde vom Provider freigegeben.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, $version), 'Ein deaktivierter Scope wurde vom Provider freigegeben.');
 
 $stored = $repository->rows;
 $repository->rows[1]['authorizationReference'] = '';
-$assertSame(false, $service->isAuthorized('flzroom', $scope, $version), 'Ein beschädigter persistierter Stand wurde freigegeben.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, $version), 'Ein beschädigter persistierter Stand wurde freigegeben.');
 $assertSame('configuration_invalid', $service->status()['scopes'][$scope]['status'], 'Ein beschädigter Stand ist nicht neutral diagnostizierbar.');
 $repository->rows = $stored;
 $repository->rows[1]['schemaVersion'] = '9.0';
 $corruptedDocument = $repository->rows;
-$assertSame(false, $service->isAuthorized('flzroom', $scope, $version), 'Ein inkompatibles persistiertes Dokumentschema wurde freigegeben.');
+$assertSame(false, $service->isAuthorized('flzrooms', $scope, $version), 'Ein inkompatibles persistiertes Dokumentschema wurde freigegeben.');
 try {
     $service->save([...$configuration, 'expectedRevision' => 2]);
     throw new RuntimeException('Ein inkompatibles persistiertes Dokumentschema wurde überschrieben.');

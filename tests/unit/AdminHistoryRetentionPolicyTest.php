@@ -14,10 +14,12 @@ namespace OCP {
 namespace OCP\AppFramework\Utility { interface ITimeFactory { public function now(): \DateTimeImmutable; } }
 
 namespace {
-    use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+    use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
     use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionProvider;
     use OCA\FlzDataProtection\PublicApi\V1\RetentionPreviewRequest;
     use OCA\FlzDataProtection\Service\AdminHistoryRetentionPolicyService;
+    use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
+    use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 
     $config = new class implements OCP\IAppConfig {
         public array $values = [];
@@ -37,7 +39,14 @@ namespace {
         public function now(): DateTimeImmutable { return $this->value; }
     };
 
-    $service = new AdminHistoryRetentionPolicyService($config, $groups, $session, $clock);
+    $permissionChecker = new class($session) implements DataProtectionPermissionChecker {
+        public function __construct(private OCP\IUserSession $session) {}
+        public function has(string $permission): bool {
+            return $permission === PermissionAssignmentsService::ADMIN_HISTORY_RETENTION_CONFIGURE
+                && $this->session->getUser()?->getUID() === 'dpo';
+        }
+    };
+    $service = new AdminHistoryRetentionPolicyService($config, $session, $clock, $permissionChecker);
     $default = $service->policy();
     if ($default['durationPeriod'] !== 'P6M' || $default['action'] !== 'REVIEW' || $default['revision'] !== 0 || !$default['reviewDue']) {
         throw new RuntimeException('Die beschlossene Sechsmonatsfrist ist nicht der sichere versionierte Standard.');
@@ -61,13 +70,16 @@ namespace {
         throw new RuntimeException('Review wird nicht als eigene Version protokolliert.');
     }
 
-    $repository = new class implements TemporaryAdminAccessRepositoryInterface {
+    $repository = new class implements DataProtectionAdminAccessHistoryRepositoryInterface {
         public array $previewRequests = [];
         public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array { return []; }
         public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool { return false; }
         public function activeFor(string $targetUid, DateTimeImmutable $at): ?array { return null; }
         public function history(): array { return []; }
-        public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
+        public function historyForUid(string $uid, int $limit): array { return []; }
+        public function historyForUidAsOf(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
+        public function findForUpdate(int $id): ?array { return null; }
+        public function deleteIfActualEnd(int $id, DateTimeImmutable $actualEnd): bool { return false; }
         public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array {
             $this->previewRequests[] = [$cutoff->format(DATE_ATOM), $limit, $offset];
             return [[

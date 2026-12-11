@@ -1,28 +1,4 @@
-const loadSelfServiceReport = async (root) => {
-    const results = document.getElementById('data-protection-results');
-    try {
-        const response = await fetch(OC.generateUrl('/apps/flz_data_protection/api/v1/self-service-report'), {
-            credentials: 'same-origin',
-            headers: {
-                Accept: 'application/json',
-                requesttoken: OC.requestToken,
-            },
-        });
-        const report = await response.json();
-        if (!response.ok) {
-            throw new Error('Self-service report unavailable.');
-        }
-        window.FlzDataProtection.reportView.render(results, report);
-    } catch (error) {
-        const message = document.createElement('p');
-        message.setAttribute('role', 'alert');
-        message.textContent = 'Die persönliche Auskunft konnte nicht geladen werden.';
-        results.replaceChildren(message);
-    } finally {
-        root.dataset.ready = 'true';
-    }
-};
-
+const translate = (typeof window !== 'undefined' && typeof window.t === 'function') ? window.t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 const loadRetentionReview = async (continuation = null, button = null) => {
     const results = document.getElementById('data-protection-retention-results');
     if (!results) return;
@@ -36,7 +12,7 @@ const loadRetentionReview = async (continuation = null, button = null) => {
             headers: { Accept: 'application/json', requesttoken: OC.requestToken },
         });
         const report = await response.json();
-        if (!response.ok) throw new Error('Retention review unavailable.');
+        if (!response.ok) throw new Error(translate('flz_data_protection', 'Retention-Prüfung ist nicht verfügbar.'));
         const continueReview = (token, sourceButton) => loadRetentionReview(token, sourceButton);
         if (continuation === null) {
             window.FlzDataProtection.retentionView.render(results, report, continueReview);
@@ -46,17 +22,30 @@ const loadRetentionReview = async (continuation = null, button = null) => {
     } catch (error) {
         const message = document.createElement('p');
         message.setAttribute('role', 'alert');
-        message.textContent = 'Die REVIEW-Vorschau konnte nicht geladen werden.';
+        message.textContent = translate('flz_data_protection', 'Die REVIEW-Vorschau konnte nicht geladen werden.');
         if (continuation === null) results.replaceChildren(message);
         else results.append(message);
         if (button) button.disabled = false;
     }
 };
 
+// Tablist-Logik (Klick, ArrowLeft/ArrowRight/Home/End, aria-selected/tabindex-Roving,
+// Panel-Umschaltung ueber aria-controls) kommt aus dem app-lokalen
+// flz_shared-Browser-Bundle (shared/tabs, im Template vor diesem Modul geladen).
+// Die serverseitig gerenderte Initialwahl (aria-selected/tabindex/panel hidden)
+// bleibt erhalten, weil shared.ui.Tabs nur bei fehlendem aria-selected="true"
+// selbst aktiviert.
+const initializeTabs = () => {
+    const shared = (typeof window !== 'undefined' && window.OCA && window.OCA.FlzDataProtection && window.OCA.FlzDataProtection.Shared) || null;
+    if (!shared || !shared.ui || typeof shared.ui.Tabs !== 'function') return;
+    new shared.ui.Tabs({ root: document, tablistSelector: '.data-protection-tablist' });
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('data-protection-app');
     if (root) {
-        loadSelfServiceReport(root);
+        initializeTabs();
         loadRetentionReview();
+        root.dataset.ready = 'true';
     }
 });

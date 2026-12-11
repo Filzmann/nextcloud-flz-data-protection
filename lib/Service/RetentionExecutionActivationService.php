@@ -17,8 +17,8 @@ use Throwable;
 /** Technical operator gate; customer-local legal and participation decisions stay outside the product. */
 final class RetentionExecutionActivationService implements RetentionExecutionProfileStatus {
     private const RECOMMENDED_POLICY_IDS = [
-        'flzroom:room_booking_delete',
-        'flzroom:temporary_admin_access_history_delete',
+        'flzrooms:room_booking_delete',
+        'flzrooms:temporary_admin_access_history_delete',
         'flz_data_protection:temporary_admin_access_history_delete',
     ];
 

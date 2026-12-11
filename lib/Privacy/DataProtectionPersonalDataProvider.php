@@ -7,7 +7,7 @@ namespace OCA\FlzDataProtection\Privacy;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionProfileRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionExecutionActivationRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataEntry;
@@ -22,7 +22,7 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
     private const MAX_OFFSET = 1000000;
 
     public function __construct(
-        private TemporaryAdminAccessRepositoryInterface $adminAccess,
+        private DataProtectionAdminAccessHistoryRepositoryInterface $adminAccess,
         private AdminHistoryRetentionPolicyService $retentionPolicy,
         private RetentionExecutionProfileRepositoryInterface $executionProfiles,
         private RetentionExecutionActivationRepositoryInterface $executionActivations,
@@ -48,7 +48,7 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
         [$asOf, $offset] = $this->cursorState($request->cursor());
         $limit = min($request->pageLimit(), self::MAX_PAGE_SIZE);
         $subjectUid = $request->subject()->subjectId();
-        $rows = $this->adminAccess->historyForUid(
+        $rows = $this->adminAccess->historyForUidAsOf(
             $subjectUid,
             $offset + $limit + 1,
             new DateTimeImmutable($asOf),
@@ -120,11 +120,11 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
             summary: 'Kundenprofilrevision gespeichert',
             purpose: 'Nachweis der DPO-bestätigten Rechts-, Backup- und Restore-Konfiguration',
             source: 'Eigene Eingabe in der geschützten Datenschutzkonfiguration',
-            recipientCategories: ['Betroffene Person und aktuelle Mitglieder von Datenschutzbeauftragte'],
+            recipientCategories: ['Betroffene Person und app-lokal berechtigte Datenschutzrollen'],
             retention: 'Die revisionsgeführte Profilhistorie besitzt noch keinen freigegebenen ausführenden Löschpfad.',
             thirdCountryTransfer: 'Durch das Datenschutz-Center sind keine Drittlandübermittlungen vorgesehen.',
             automatedDecision: 'Die Profilkonfiguration aktiviert keine Retention-Ausführung und bleibt REVIEW-only.',
-            thirdPartyContentNotice: 'Die Projektion enthält keine Kennungen anderer Datenschutzbeauftragter und keine externen Evidenzinhalte.',
+            thirdPartyContentNotice: 'Die Projektion enthält keine Kennungen anderer berechtigter Datenschutzrollen und keine externen Evidenzinhalte.',
             attributes: [
                 'Profil' => $entry['profileId'],
                 'Profilrevision' => $entry['profileRevision'],
@@ -194,12 +194,12 @@ final class DataProtectionPersonalDataProvider implements PersonalDataProvider {
         $json = base64_decode(strtr($cursor . str_repeat('=', $padding), '-_', '+/'), true);
         $state = $json === false ? null : json_decode($json, true);
         if (!is_array($state) || !is_string($state['asOf'] ?? null) || !is_int($state['offset'] ?? null) || $state['offset'] < 1 || $state['offset'] > self::MAX_OFFSET) {
-            throw new InvalidArgumentException('Invalid Data Protection privacy cursor.');
+            throw new InvalidArgumentException('Ungültiger Datenschutz-Privacy-Cursor.');
         }
         try {
             $asOf = (new DateTimeImmutable($state['asOf']))->format(DATE_ATOM);
         } catch (\Throwable) {
-            throw new InvalidArgumentException('Invalid Data Protection privacy cursor.');
+            throw new InvalidArgumentException('Ungültiger Datenschutz-Privacy-Cursor.');
         }
         return [$asOf, $state['offset']];
     }

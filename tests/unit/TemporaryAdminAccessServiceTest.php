@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessDeniedException;
-use OCA\FlzDataProtection\Service\TemporaryAdminAccessService;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessDeniedException;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -37,7 +38,7 @@ $repository = new class implements TemporaryAdminAccessRepositoryInterface {
         foreach ($this->rows as &$existing) {
             if ($existing['targetUid'] === $targetUid && $existing['revokedAt'] === null) $existing['revokedAt'] = $startsAt;
         }
-        $row = ['id' => count($this->rows) + 1, 'targetUid' => $targetUid, 'grantedBy' => $grantedBy, 'startsAt' => $startsAt, 'endsAt' => $endsAt, 'revokedAt' => null, 'revokedBy' => null, 'createdAt' => $startsAt];
+        $row = ['id' => count($this->rows) + 1, 'targetUid' => $targetUid, 'grantedBy' => $grantedBy, 'startsAt' => $startsAt, 'endsAt' => $endsAt, 'revokedAt' => null, 'revokedBy' => null];
         $this->rows[] = $row;
         return $row;
     }
@@ -60,8 +61,7 @@ $repository = new class implements TemporaryAdminAccessRepositoryInterface {
         return null;
     }
     public function history(): array { return array_reverse($this->rows); }
-    public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array { return []; }
-    public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function historyForUid(string $uid, int $limit): array { return array_slice($this->history(), 0, $limit); }
 };
 $logger = new class implements LoggerInterface {
     public array $messages = [];
@@ -75,20 +75,25 @@ $logger = new class implements LoggerInterface {
     public function debug(string|Stringable $message, array $context = []): void {}
     public function log(mixed $level, string|Stringable $message, array $context = []): void {}
 };
-$service = new TemporaryAdminAccessService($session, $groups, $repository, $clock, $logger);
+$service = new TemporaryAdminAccessService($session, $groups, $repository, $clock, $logger, new GroupTemporaryAdminAccessManagerPolicy($groups, 'Datenschutzbeauftragte'));
 
 $before = $repository->mutations;
 try {
     $service->activate('admin-target', 60);
-    throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte freigeben.');
+    throw new RuntimeException('Nativer Admin ohne Datenschutz-Gruppe durfte freigeben.');
+} catch (TemporaryAdminAccessDeniedException) {
+}
+try {
+    $service->revoke('admin-target');
+    throw new RuntimeException('Nativer Admin ohne Datenschutz-Gruppe durfte widerrufen.');
+} catch (TemporaryAdminAccessDeniedException) {
+}
+try {
+    $service->state();
+    throw new RuntimeException('Nativer Admin ohne Datenschutz-Gruppe durfte die Freigabehistorie lesen.');
 } catch (TemporaryAdminAccessDeniedException) {
 }
 if ($repository->mutations !== $before) throw new RuntimeException('Abgewiesene Adminfreigabe darf nichts persistieren.');
-try {
-    $service->state();
-    throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte die Freigabehistorie lesen.');
-} catch (TemporaryAdminAccessDeniedException) {
-}
 
 $session->user = new class implements IUser { public function getUID(): string { return 'privacy-officer'; } };
 if (!$service->canManageGrants()) throw new RuntimeException('Datenschutzbeauftragte ohne nativen Adminstatus müssen die Freigabesteuerung erreichen.');
@@ -114,10 +119,10 @@ try {
     throw new RuntimeException('Mehr als 24 Stunden wurden akzeptiert.');
 } catch (InvalidArgumentException) {
 }
-if ($repository->mutations !== 0) throw new RuntimeException('Eine ungültige Dauer darf keine Historie verändern.');
+if ($repository->mutations !== $before) throw new RuntimeException('Eine ungültige Dauer darf keine Historie verändern.');
 
 $grant = $service->activate('admin-target', 1440);
-if ($grant['endsAt']->format(DATE_ATOM) !== '2026-08-26T10:00:00+00:00') throw new RuntimeException('Die 24-Stunden-Grenze ist fehlerhaft.');
+if ($grant['grantedBy'] !== 'privacy-officer' || $grant['endsAt']->format(DATE_ATOM) !== '2026-08-26T10:00:00+00:00') throw new RuntimeException('Auditrolle oder 24-Stunden-Grenze ist fehlerhaft.');
 if (!$service->hasActiveGrant('admin-target') || $service->hasActiveGrant('admin-other')) throw new RuntimeException('Die Freigabe ist nicht UID-genau.');
 
 $groups->admins = ['admin-operator'];
@@ -127,7 +132,7 @@ $groups->memberships = [];
 $before = $repository->mutations;
 try {
     $service->revoke('admin-target');
-    throw new RuntimeException('Entzogene Datenschutzrolle durfte widerrufen.');
+    throw new RuntimeException('Entzogene Datenschutz-Gruppe durfte widerrufen.');
 } catch (TemporaryAdminAccessDeniedException) {
 }
 if ($repository->mutations !== $before) throw new RuntimeException('Abgewiesener Widerruf darf keine Historie verändern.');
@@ -136,23 +141,22 @@ if (!$service->revoke('admin-target') || $service->hasActiveGrant('admin-target'
 
 $repository->failReads = true;
 if ($service->hasActiveGrant('admin-target')) throw new RuntimeException('Persistenzfehler muss fail-closed bleiben.');
+$repository->failReads = false;
 
 $session->user = new class implements IUser { public function getUID(): string { return 'ordinary'; } };
 $before = $repository->mutations;
 try {
     $service->activate('admin-target', 60);
-    throw new RuntimeException('Konto ohne Datenschutzrolle durfte freigeben.');
+    throw new RuntimeException('Konto ohne Datenschutz-Gruppe durfte freigeben.');
 } catch (TemporaryAdminAccessDeniedException) {
 }
 if ($repository->mutations !== $before) throw new RuntimeException('Abgewiesene Freigabe darf nichts persistieren.');
+if ($service->currentAdminNeedsGrant()) throw new RuntimeException('Gewöhnliche Konten dürfen keinen administrativen Eintrittszustand sehen.');
 
 $session->user = new class implements IUser { public function getUID(): string { return 'admin-operator'; } };
 if (!$service->currentAdminNeedsGrant()) throw new RuntimeException('Admin ohne aktive Freigabe muss den sicheren Eintrittshinweis erhalten.');
-if ($service->canManageGrants()) throw new RuntimeException('Nativer Adminstatus darf keinen Link zur Freigabesteuerung erteilen.');
+if ($service->canManageGrants()) throw new RuntimeException('Nativer Adminstatus ohne Datenschutz-Gruppe darf keinen Freigabelink erhalten.');
 $groups->memberships['admin-operator'] = ['Datenschutzbeauftragte'];
-if (!$service->canManageGrants()) throw new RuntimeException('Admin mit Datenschutzrolle muss den Direktlink erhalten können.');
-
-$session->user = new class implements IUser { public function getUID(): string { return 'ordinary'; } };
-if ($service->currentAdminNeedsGrant()) throw new RuntimeException('Gewöhnliche Konten dürfen keinen administrativen Eintrittszustand sehen.');
+if (!$service->canManageGrants()) throw new RuntimeException('Admin in der Datenschutz-Gruppe muss den Direktlink erhalten können.');
 
 echo "Data Protection temporary admin access service tests passed.\n";

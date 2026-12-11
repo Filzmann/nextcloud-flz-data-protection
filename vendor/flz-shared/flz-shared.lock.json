@@ -1,0 +1,19 @@
+{
+    "schema": 1,
+    "app_id": "flz_data_protection",
+    "app_namespace": "FlzDataProtection",
+    "php_namespace": "OCA\\FlzDataProtection\\Vendor\\Filzmann\\Shared",
+    "browser_global": "window.OCA.FlzDataProtection.Shared",
+    "packages": {
+        "php": {
+            "name": "filzmann/shared-runtime",
+            "version": "0.5.0",
+            "sha256": "d0acdc078f9c6bf3113071ff530e1fe0b6ed864596fe65ad0c27130fdf21bdb9"
+        },
+        "browser": {
+            "name": "@filzmann/shared-browser",
+            "version": "0.4.0",
+            "sha256": "c305ebb8d1d58eba6d66bdcacbe65ae6c2fe943dbd25948b622dc967245810b8"
+        }
+    }
+}

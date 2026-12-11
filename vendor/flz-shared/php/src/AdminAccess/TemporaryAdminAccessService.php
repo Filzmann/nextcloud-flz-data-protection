@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
-namespace OCA\FlzDataProtection\Service;
+namespace OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess;
 
 use InvalidArgumentException;
-use OCA\FlzDataProtection\Db\TemporaryAdminAccessRepositoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
+/**
+ * App-lokale Autorität für höchstens 24 Stunden gültigen Admin-Vollzugriff (ADR 0004).
+ * Wer Freigaben verwalten darf, entscheidet die injizierte Manager-Policy app-lokal.
+ */
+final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker, TemporaryAdminAccessManager
+{
     public const MAX_DURATION_MINUTES = 1440;
-    public const GRANT_MANAGER_GROUP = 'Datenschutzbeauftragte';
 
     public function __construct(
         private IUserSession $session,
@@ -22,11 +25,12 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         private TemporaryAdminAccessRepositoryInterface $repository,
         private ITimeFactory $clock,
         private LoggerInterface $logger,
-    ) {
-    }
+        private TemporaryAdminAccessManagerPolicy $managerPolicy,
+    ) {}
 
-    public function activate(string $targetUid, int $durationMinutes): array {
-        $actorUid = $this->requirePrivacyOfficer();
+    public function activate(string $targetUid, int $durationMinutes): array
+    {
+        $actorUid = $this->requireManager();
         $targetUid = $this->requireAdminTarget($targetUid);
         if ($durationMinutes < 1 || $durationMinutes > self::MAX_DURATION_MINUTES) {
             throw new InvalidArgumentException('Die Freigabedauer muss zwischen 1 und 1440 Minuten liegen.');
@@ -39,8 +43,9 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         return $grant;
     }
 
-    public function revoke(string $targetUid): bool {
-        $actorUid = $this->requirePrivacyOfficer();
+    public function revoke(string $targetUid): bool
+    {
+        $actorUid = $this->requireManager();
         $revoked = $this->repository->revokeActive($this->requireAdminTarget($targetUid), $actorUid, $this->clock->now());
         if ($revoked) {
             $this->logger->info('Temporary app admin access revoked.');
@@ -48,7 +53,8 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         return $revoked;
     }
 
-    public function hasActiveGrant(string $uid): bool {
+    public function hasActiveGrant(string $uid): bool
+    {
         $uid = trim($uid);
         try {
             if ($uid === '' || !$this->groups->isAdmin($uid)) {
@@ -61,25 +67,28 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         }
     }
 
-    public function state(): array {
-        $this->requirePrivacyOfficer();
+    public function state(): array
+    {
+        $this->requireManager();
         return ['maxDurationMinutes' => self::MAX_DURATION_MINUTES, 'history' => $this->repository->history()];
     }
 
-    public function canManageGrants(): bool {
+    public function canManageGrants(): bool
+    {
         $uid = $this->session->getUser()?->getUID() ?? '';
         if ($uid === '') {
             return false;
         }
         try {
-            return $this->groups->isInGroup($uid, self::GRANT_MANAGER_GROUP);
+            return $this->managerPolicy->canManageGrants($uid);
         } catch (Throwable) {
             $this->logger->error('Temporary app admin access grantor check failed.');
             return false;
         }
     }
 
-    public function currentAdminNeedsGrant(): bool {
+    public function currentAdminNeedsGrant(): bool
+    {
         $uid = $this->session->getUser()?->getUID() ?? '';
         if ($uid === '') {
             return false;
@@ -92,7 +101,8 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         }
     }
 
-    private function requirePrivacyOfficer(): string {
+    private function requireManager(): string
+    {
         $uid = $this->session->getUser()?->getUID() ?? '';
         if ($uid === '' || !$this->canManageGrants()) {
             throw new TemporaryAdminAccessDeniedException('Zugriff verweigert.');
@@ -100,7 +110,8 @@ final class TemporaryAdminAccessService implements TemporaryAdminAccessChecker {
         return $uid;
     }
 
-    private function requireAdminTarget(string $targetUid): string {
+    private function requireAdminTarget(string $targetUid): string
+    {
         $targetUid = trim($targetUid);
         try {
             if ($targetUid === '' || !$this->groups->isAdmin($targetUid)) {
