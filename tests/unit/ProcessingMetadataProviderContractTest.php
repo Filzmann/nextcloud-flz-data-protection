@@ -190,7 +190,9 @@ $assertSame(
 );
 $realProcessings = $realCatalog->toArray()['processings'];
 $profileProcessing = $realProcessings[2] ?? null;
-$assertSame('PRIVACY-DECISION-REQUIRED', $profileProcessing['retention']['status'] ?? null, 'Die Profilrevisionen wurden fälschlich unter die Löschfrist der Adminfreigabehistorie gestellt.');
+$assertSame('retention_profile_revision_supersession_plus_24_months', $profileProcessing['retention']['policy_id'] ?? null, 'Die Profilrevisionen tragen nicht die beschlossene eigenständige Supersessionsfrist.');
+$assertSame('P24M nach Supersession', $profileProcessing['retention']['duration_or_deadline'] ?? null, 'Die Profilrevisionen wurden fälschlich unter die Löschfrist der Adminfreigabehistorie gestellt.');
+$assertSame('delete', $profileProcessing['retention']['action'] ?? null, 'Die abgelösten Profilrevisionen müssen gelöscht werden.');
 $activationProcessing = $realProcessings[3] ?? null;
 $assertSame(false, $activationProcessing['legal_basis']['blocking'] ?? null, 'Offene kundenlokale Rechtsdokumentation blockiert die technische Aktivierung weiterhin.');
 $assertSame('P24M', $activationProcessing['retention']['duration_or_deadline'] ?? null, 'Die beschlossene 24-Monatsfrist der Aktivierungsrevisionen fehlt.');
