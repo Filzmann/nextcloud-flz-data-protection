@@ -281,15 +281,15 @@
         "blocking": false
       },
       "retention": {
-        "status": "PRIVACY-DECISION-REQUIRED",
-        "affected_data": "Revisionshistorie der Rechts-, Backup- und Restore-Profilkonfiguration",
-        "planned_processing": "Aufbewahrung und spätere Löschung des DPO-Konfigurationsaudits",
-        "missing_decision": "Eigenständiger Trigger, Zeitraum, Holds sowie Lösch- und Nachweisgrenze der Profilrevisionen",
-        "reason": "Die sechsmonatige Frist der Adminfreigabehistorie gilt nicht für die getrennte Profilrevisionshistorie.",
-        "technical_impact": "Es existiert kein Löschpfad für diese optionale Dokumentationshistorie; das blockiert den getrennten V2-DELETE-Pfad für Fachdaten nicht.",
-        "privacy_preserving_alternative": "Profilrevisionen weiterhin ausschließlich durch das app-lokale Einzelrecht schützen und in der Art.-15-Projektion minimiert ausgeben.",
-        "responsible_party": "Verantwortlicher Kunde und Datenschutzbeauftragte",
-        "blocking": true
+        "policy_id": "retention_profile_revision_supersession_plus_24_months",
+        "trigger": "Ablösung einer Profilrevision durch eine Nachfolgerevision (Supersession)",
+        "duration_or_deadline": "P24M nach Supersession",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Nur die jeweils abgelöste Revision wird gelöscht; die aktive Profilkonfiguration bleibt unberührt.",
+          "Aktive Sperren (Holds) blockieren die Löschung und dürfen nur durch die autorisierte Datenschutzrolle begründet und auditiert gesetzt oder aufgehoben werden.",
+          "Löschvorgang und Ergebnis werden im Audit protokolliert."
+        ]
       },
       "logging": {
         "audit_requirements": [
