@@ -28,7 +28,7 @@ const panels = {
     'data-protection-review-panel': { hidden: false },
     'data-protection-settings-panel': { hidden: true },
 };
-const appRoot = { dataset: {} };
+const appRoot = { dataset: {}, addEventListener() {} };
 const document = {
     addEventListener(name, callback) { domListeners[name] = callback; },
     querySelectorAll(selector) { return selector === '.data-protection-tablist [role="tab"]' ? [reviewTab, settingsTab] : []; },

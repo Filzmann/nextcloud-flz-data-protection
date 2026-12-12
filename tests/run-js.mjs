@@ -42,6 +42,9 @@ if (!template.includes('id="data-protection-app"')) throw new Error('Semantische
 if (!template.includes('id="data-protection-retention"')) throw new Error('Operativer REVIEW-Bereich fehlt.');
 if (template.includes('id="data-protection-results"')) throw new Error('Persönliche Art.-15-Auskunft ist weiterhin im App-Menü eingebettet.');
 if (!personalTemplate.includes('id="data-protection-results"')) throw new Error('Persönlicher Art.-15-Einstieg fehlt.');
+if (!template.includes('id="data-protection-overview-tab"') || !template.includes('data-goto-tab')) throw new Error('Das übersichtliche Cockpit (Übersicht-Tab) fehlt im App-Einstieg.');
+if (!personalTemplate.includes('data-protection-cockpit-link-heading')) throw new Error('Der gesammelte Cockpit-Verweis fehlt in der persönlichen Datenschutz-Sektion.');
+if (!template.includes('settings.PersonalSettings.index') && !pageController.includes('settings.PersonalSettings.index')) throw new Error('Das Cockpit verweist nicht auf die persönliche Datenschutz-Sektion von Nextcloud.');
 if (!info.includes('<personal>OCA\\FlzDataProtection\\Settings\\Personal</personal>')) throw new Error('Persönliche Datenschutz-Einstellung fehlt.');
 if (!info.includes('<personal-section>OCA\\FlzDataProtection\\Settings\\PersonalSection</personal-section>')) throw new Error('Persönlicher Datenschutz-Abschnitt fehlt.');
 if (!info.includes('<admin>OCA\\FlzDataProtection\\Settings\\Admin</admin>')) throw new Error('Datenschutz-Administration fehlt.');
