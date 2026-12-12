@@ -17,6 +17,7 @@ $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organization
 ?>
 
 <main id="data-protection-app" aria-labelledby="data-protection-heading">
+<div class="orgsuite-host" data-orgsuite data-suite="ds" data-current-app="flz_data_protection"></div>
     <header class="data-protection-header">
         <div>
             <p class="data-protection-kicker">IKT und Datenschutz</p>

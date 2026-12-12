@@ -32,7 +32,7 @@ use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
  * @template-implements IEventListener<LoadAdditionalEntriesEvent>
  */
 final class StandaloneNavigationListener extends SuiteStandaloneNavigationListener {
-    private const SUITE = 'flz';
+    private const SUITE = 'ds';
     private const ORDER = 92;
 
     public function __construct(

@@ -28,7 +28,7 @@ const riskScopeAuthorizationScript = read('js/risk-scope-authorization.js');
 if (!info.includes('<id>flz_data_protection</id>')) throw new Error('Eindeutige FLZ-App-ID fehlt.');
 if (!info.includes('<namespace>FlzDataProtection</namespace>')) throw new Error('FLZ-App-Namespace fehlt.');
 if (info.includes('<app>')) throw new Error('Die Standalone-App besitzt eine fremde Laufzeitabhängigkeit.');
-if (!info.includes('<route>flz_data_protection.page.index</route>')) throw new Error('Standalone-Navigation fehlt.');
+if (info.includes('<navigations>')) throw new Error('Statische Navigation: Die App gehört zur Datenschutz-Suite (ds) und registriert ihren Hauptnavigationseintrag benutzerbezogen über den StandaloneNavigationListener (Fallback-Regel).');
 if (!routes.includes("'name' => 'page#index'")) throw new Error('App-Route fehlt.');
 if (!routes.includes("'name' => 'self_service#report'")) throw new Error('Self-Service-API-Route fehlt.');
 if (!routes.includes("'url' => '/api/v1/self-service-report'")) throw new Error('Self-Service-API besitzt keinen stabilen Pfad.');
