@@ -7,7 +7,8 @@ $showSettings = ($_['canConfigureAdminHistoryRetention'] ?? false)
     || ($_['canConfigurePermissionAssignments'] ?? false)
     || ($_['canConfigureReviewAssignments'] ?? false);
 $showReview = $_['canReviewRetention'] ?? false;
-$defaultTab = $showReview ? 'review' : 'settings';
+$cockpit = is_array($_['cockpit'] ?? null) ? $_['cockpit'] : null;
+$defaultTab = ($showSettings || $showReview) && $cockpit !== null ? 'overview' : ($showReview ? 'review' : 'settings');
 $permissionSettings = is_array($_['permissionSettings'] ?? null) ? $_['permissionSettings'] : [];
 $permissionDefinitions = is_array($permissionSettings['definitions'] ?? null) ? $permissionSettings['definitions'] : [];
 $permissionAssignments = is_array($permissionSettings['assignments'] ?? null) ? $permissionSettings['assignments'] : [];
@@ -16,6 +17,7 @@ $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organization
 ?>
 
 <main id="data-protection-app" aria-labelledby="data-protection-heading">
+<div class="orgsuite-host" data-orgsuite data-suite="ds" data-current-app="flz_data_protection"></div>
     <header class="data-protection-header">
         <div>
             <p class="data-protection-kicker">IKT und Datenschutz</p>
@@ -35,6 +37,7 @@ $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organization
 
     <?php if ($showSettings || $showReview): ?>
         <div class="data-protection-tablist" role="tablist" aria-label="Bereiche des Datenschutz-Centers">
+            <?php if ($cockpit !== null): ?><button id="data-protection-overview-tab" class="data-protection-tab" type="button" role="tab" aria-controls="data-protection-overview-panel" aria-selected="<?php p($defaultTab === 'overview' ? 'true' : 'false'); ?>" tabindex="<?php p($defaultTab === 'overview' ? '0' : '-1'); ?>">Übersicht</button><?php endif; ?>
             <?php if ($showReview): ?><button id="data-protection-review-tab" class="data-protection-tab" type="button" role="tab" aria-controls="data-protection-review-panel" aria-selected="<?php p($defaultTab === 'review' ? 'true' : 'false'); ?>" tabindex="<?php p($defaultTab === 'review' ? '0' : '-1'); ?>">REVIEW</button><?php endif; ?>
             <?php if ($showSettings): ?><button id="data-protection-settings-tab" class="data-protection-tab" type="button" role="tab" aria-controls="data-protection-settings-panel" aria-selected="<?php p($defaultTab === 'settings' ? 'true' : 'false'); ?>" tabindex="<?php p($defaultTab === 'settings' ? '0' : '-1'); ?>">Einstellungen</button><?php endif; ?>
         </div>
@@ -42,6 +45,50 @@ $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organization
         <section class="data-protection-report data-protection-empty-state" aria-labelledby="data-protection-no-app-access-heading">
             <h2 id="data-protection-no-app-access-heading">Kein fachlicher Bereich verfügbar</h2>
             <p>Dieser App-Einstieg enthält ausschließlich geschützte Datenschutz- und Betriebsfunktionen. Die persönliche Art.-15-Auskunft befindet sich in den persönlichen Nextcloud-Einstellungen unter „Datenschutz“.</p>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($cockpit !== null): ?>
+        <section id="data-protection-overview-panel" class="data-protection-area" role="tabpanel" aria-labelledby="data-protection-overview-tab" <?php if ($defaultTab !== 'overview'): ?>hidden<?php endif; ?>>
+            <h2>Übersicht</h2>
+            <p>Alle Datenschutz-Bereiche dieser App an einer Stelle. Die persönliche Auskunft nach Art. 15 DSGVO bleibt im normalen Nextcloud-Menü unter „Persönliche Einstellungen“ → „Datenschutz“.</p>
+            <div class="data-protection-area-grid">
+                <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-cockpit-selfservice-heading">
+                    <h3 id="data-protection-cockpit-selfservice-heading">Persönliche Art.-15-Auskunft</h3>
+                    <p>Gesammelte Selbstauskunft für das eigene Konto, bereitgestellt von allen registrierten Apps.</p>
+                    <p><a class="button" href="<?php p($cockpit['selfServiceUrl'] ?? '#'); ?>">Zur persönlichen Auskunft (Einstellungen → Datenschutz)</a></p>
+                </section>
+                <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-cockpit-providers-heading">
+                    <h3 id="data-protection-cockpit-providers-heading">Provider-Abdeckung</h3>
+                    <p><?php p((string)($cockpit['providersRegistered'] ?? 0)); ?> personenbezogene Provider, <?php p((string)($cockpit['retentionProvidersRegistered'] ?? 0)); ?> Retention-Provider registriert. Fehlende Provider bleiben in der jeweiligen Auskunft sichtbar.</p>
+                </section>
+                <?php if ($showReview): ?>
+                <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-cockpit-review-heading">
+                    <h3 id="data-protection-cockpit-review-heading">Retention-REVIEW</h3>
+                    <p><?php p(($cockpit['openReviewCandidates'] ?? null) === null ? 'Status wird geladen.' : ((string)($cockpit['openReviewCandidates'])) . ' offene Prüfkandidaten.'); ?></p>
+                    <p><button type="button" data-goto-tab="review">Zum REVIEW-Bereich</button></p>
+                </section>
+                <?php endif; ?>
+                <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-cockpit-grants-heading">
+                    <h3 id="data-protection-cockpit-grants-heading">Admin-Freigaben</h3>
+                    <p><?php p((string)($cockpit['activeAdminGrants'] ?? 0)); ?> aktive zeitlich begrenzte Admin-Freigaben (max. 24 Stunden).</p>
+                    <?php if (($_['canManageAdminAccess'] ?? false) || ($_['canReadAdminAccessHistory'] ?? false)): ?><p><button type="button" data-open-admin-access>Freigabesteuerung öffnen</button></p><?php endif; ?>
+                </section>
+                <?php if (($_['showMissingAdminGrant'] ?? false) || ($_['retentionExecutionProfileSetupRequired'] ?? false)): ?>
+                <section class="data-protection-report data-protection-area-card data-protection-warning" aria-labelledby="data-protection-cockpit-warnings-heading">
+                    <h3 id="data-protection-cockpit-warnings-heading">Hinweise</h3>
+                    <?php if ($_['showMissingAdminGrant'] ?? false): ?><p>Diesem Administrationskonto fehlt ein aktiver fachlicher Admin-Vollzugriff.</p><?php endif; ?>
+                    <?php if ($_['retentionExecutionProfileSetupRequired'] ?? false): ?><p>Das optionale lokale Rechtsprofil ist noch nicht eingerichtet.</p><?php endif; ?>
+                </section>
+                <?php endif; ?>
+                <?php if ($showSettings): ?>
+                <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-cockpit-settings-heading">
+                    <h3 id="data-protection-cockpit-settings-heading">Fachliche Einstellungen</h3>
+                    <p>Rechtematrix, Aufbewahrungsprüfung, Rechtsprofil und Risikobereiche.</p>
+                    <p><button type="button" data-goto-tab="settings">Zu den Einstellungen</button></p>
+                </section>
+                <?php endif; ?>
+            </div>
         </section>
     <?php endif; ?>
 

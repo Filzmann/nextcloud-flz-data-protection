@@ -16,7 +16,10 @@ Offene app-lokale Produkt- und Retentionaufgaben stehen ausschließlich in
 `ROADMAP.md`; implementierter Umfang steht in `README.md`.
 
 Die App ist eine eigenständige Kategorie-B-Laufzeit-App ohne verpflichtende
-Abhängigkeit zu LocalBase, OrgSuite oder einer Fachapp. Sie liest und ändert
+Abhängigkeit zu LocalBase, OrgSuite oder einer Fachapp. Sie bildet zusammen mit
+`flz_permission_matrix` die Datenschutz-Suite (ds) von OrgSuite und registriert
+ihren Hauptnavigationseintrag daher benutzerbezogen über den
+StandaloneNavigationListener (Fallback-Regel), nicht statisch in der info.xml. Sie liest und ändert
 niemals Tabellen, Entitäten, AppConfig-/UserConfig-Werte, Dateien oder
 AppData-Strukturen anderer Apps direkt. Fehlende Provider bleiben sichtbar;
 SQL-, Reflection-, Datei-, Volltext- oder Migrationsarchiv-Fallbacks sind

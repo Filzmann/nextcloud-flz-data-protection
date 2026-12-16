@@ -35,11 +35,4 @@ Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</descrip
         <personal>OCA\FlzDataProtection\Settings\Personal</personal>
         <personal-section>OCA\FlzDataProtection\Settings\PersonalSection</personal-section>
     </settings>
-    <navigations>
-        <navigation>
-            <name>Datenschutz</name>
-            <route>flz_data_protection.page.index</route>
-            <order>85</order>
-        </navigation>
-    </navigations>
 </info>
