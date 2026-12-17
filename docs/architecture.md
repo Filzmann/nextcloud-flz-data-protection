@@ -10,6 +10,43 @@ Auskunfts-, Policy- und Adminfreigabedienstes. Die IKT-Administration
 verantwortet nur Plattformbetrieb und Sicherung und erhält daraus keinen
 fachlichen Datenzugriff.
 
+Die Bedienoberfläche konsumiert zustandslose UI-Primitive (ARIA-Tablist über
+`shared.ui.Tabs`, Overlay/Warn-Trigger) ausschließlich aus dem app-lokal
+gebündelten flz_shared-Browser-Paket (`js/shared`, Paket 0.4.0, Lock in
+`js/shared/flz-shared.lock.json`). Sichtbare Bedienung, Tastaturverhalten und
+serverseitig gerenderte Initialzustände bleiben dabei unverändert; App-CSS
+enthält keine fachfremden Präfixe mehr.
+
+### Produktgrenze: kein VVT-/DSFA-/Incident-Modul
+
+Produktentscheidung (festgehalten 2026-12-06): Das Data Protection Center
+entwickelt kein Verzeichnis von Verarbeitungstätigkeiten (VVT), keine
+Datenschutz-Folgenabschätzung (DSFA) und kein Incident-Management-Modul. Der
+DSMS-Markt ist dicht besetzt (KMU-Kernmodule ca. 2.000–12.000 EUR/Jahr), und
+bestehende Nextcloud-Apps ersetzen kein VVT/DSFA. Der Produktumfang bleibt auf
+providerbasierte Datenauskunft (Art. 15), Berechtigungs-Audit (Consumer der
+Berechtigungsmatrix), Admin-Freigabe/Audit und Retention-Koordination
+begrenzt.
+
+## Governance (Entscheidung Simon, 2026-12-06)
+
+Die offenen Governance-Fragen aus ADR 0002 („Nicht entschieden") sind geklärt:
+
+- **Maintainer-Kreis:** Simon Beyer / Filzmann Software ist alleiniger
+  Maintainer. Lizenz bleibt AGPL; Veröffentlichung im Nextcloud App Store
+  bleibt Gratis-Distributionskanal, Monetarisierung ausschließlich über
+  Dienstleistungen (analog Suite-Entscheidung 2026-11-29).
+- **Minimale NC-Version:** NC 33. Der deklarierte Supportbereich ist
+  NC 33–35; `min-version` wird nicht automatisch angehoben, `max-version`
+  nur nach bestandener Kompatibilitätsprüfung (Skill
+  `verify-nextcloud-future-compatibility`).
+- **OCP-Upstream des öffentlichen V1-Vertrags:** Der Vertrag
+  `OCA\FlzDataProtection\PublicApi\V1` bleibt app-eigener öffentlicher
+  Vertrag. Ein Upstream in OCP wird nicht aktiv betrieben; ein API-Review
+  mit dem Nextcloud-Team wird erst im Zuge einer Store-Publikation
+  angestrebt. Bis dahin bleibt der Vertrag versioniert und additive
+  erweiterbar (bestehende Routen/Felder bleiben kompatibel).
+
 ## Providergrenze
 
 - Die Registry entdeckt aktivierte, kompatible Provider über den öffentlichen
@@ -38,7 +75,7 @@ Evidenzreferenz, Wirksamkeitszeitraum, DPO-Bestätigung und andere
 Kundeninformationen verlassen das Datenschutz-Center nicht.
 
 Der erste und derzeit einzige Scope ist
-`flzroom.secretariat_foreign_booking_intervention` mit `flzroom` als einzigem
+`flzrooms.secretariat_foreign_booking_intervention` mit `flzrooms` als einzigem
 Consumer. Fehlende, deaktivierte, noch nicht wirksame, abgelaufene,
 beschädigte oder versionsinkompatible Konfigurationen bleiben fail-closed.
 Ein aktiver Scope ersetzt weder Fachrolle noch Objektprüfung, Begründung,
@@ -52,8 +89,8 @@ Revision macht den Append atomar: Bei zwei Schreibvorgängen auf derselben
 Ausgangsrevision gewinnt genau einer, der andere wird als Konflikt abgewiesen.
 Vorhandene Revisionen besitzen keinen Update- oder Löschpfad. Das auslieferbare
 Paket enthält keine Kunden-, Vereinbarungs-, Rechtsgrundlagen- oder
-DPO-Werte. Ausschließlich aktuelle Mitglieder von
-`Datenschutzbeauftragte` dürfen über die CSRF-geschützte API
+DPO-Werte. Ausschließlich Konten mit dem app-lokalen Einzelrecht
+`risk-scope.configure` dürfen über die CSRF-geschützte API
 `/api/v1/risk-scope-authorizations` eine Revision mit Policy- und
 Evidenzreferenz, Wirksamkeitsbeginn, Ablaufzeitpunkt und ausdrücklicher
 DPO-Bestätigung anlegen. Policy- und Evidenzreferenzen sind opake,
@@ -68,6 +105,18 @@ AppConfig-Entwurf war kein veröffentlichter oder zu erhaltender Stand; deshalb
 gibt es keinen AppConfig-Import und keine destruktive Datenmigration. Ein
 Code-Rollback lässt die ungenutzte Tabelle bestehen. Fehlt der kompatible
 Provider nach einem Rollback, bleiben Consumer fail-closed.
+
+### Öffentliche Capability
+
+Die App veröffentlicht die native Nextcloud-Capability
+`flz_data_protection` mit dem Vertrag
+`['available' => true, 'dpo_configured' => bool]`. `dpo_configured` ist genau
+dann `true`, wenn mindestens eine bestätigte Datenschutzrollen-Autorisierung
+(`dpo_confirmed = true`) in der Tabelle `flz_dp_risk_scope_auth` existiert.
+Fachapps dürfen das Temp-Admin-Overlay nur bei `available && dpo_configured`
+anzeigen (Verweis auf ADR 0004 zum app-lokalen temporären Admin-Vollzugriff im
+Parent `docs/architecture-decisions/0004`); ohne Capability-Eintrag gilt
+`dpo_configured` als `false`.
 
 ## Processing-Metadaten
 
@@ -86,7 +135,11 @@ Die zentrale administrative Auskunft ist ausschließlich der kanonischen
 Nextcloud-Gruppe `Datenschutzbeauftragte` zugänglich. Nativer Adminstatus und
 eine temporäre fachliche Adminfreigabe ersetzen diese Mitgliedschaft nicht.
 Der sessiongebundene Self-Service der betroffenen Person bleibt davon
-getrennt.
+getrennt und ist ausschließlich im persönlichen Nextcloud-Einstellungsbereich
+`Datenschutz` eingebunden. Der App-Einstieg enthält keine persönliche
+Art.-15-Auskunft; fachliche Datenschutzsteuerung, technischer Betrieb und
+REVIEW bleiben dort als getrennte Bereiche mit ihren jeweiligen
+serverseitigen Rollenprüfungen.
 
 Die öffentliche Registry liest Kataloge ausschließlich über registrierte
 Provider. Sie durchsucht weder andere App-Verzeichnisse noch fremde Tabellen,
@@ -113,26 +166,44 @@ unvollständig und werden niemals durch direkten Tabellen-, Datei-, AppConfig-
 oder Reflection-Zugriff ersetzt.
 
 Fachliche Datenschutzkonfiguration einschließlich app-eigener
-Aufbewahrungsfristen ist ausschließlich Mitgliedern der dedizierten
-Nextcloud-Gruppe `Datenschutzbeauftragte` erlaubt. Fehlt sie, legt eine
+Aufbewahrungsfristen ist durch acht app-lokale Einzelrechte getrennt. REVIEW,
+REVIEW-Rollenzuordnung, Rechts-/Backup-Profil, Risikoscopes,
+Adminhistorien-Retention, Adminfreigabeverwaltung, Historienleserecht und
+Verwaltung der Rechtematrix sind unabhängig zuweisbar. Alle acht Rechte
+verwenden die dedizierte Nextcloud-Gruppe `Datenschutzbeauftragte` als
+Standard. Die Rechtematrix akzeptiert ausschließlich vorhandene Gruppen aus
+dem aktuellen Organigrammvertrag; beliebige Freitexte oder fachfremde native
+Gruppen werden abgewiesen. Fehlt die Standardgruppe, legt eine
 versionierte Migration sie bei frischer Installation beziehungsweise beim
 nächsten Upgrade einer bereits aktivierten App idempotent über die native
 Nextcloud-Gruppenverwaltung an. Vorhandene Gruppen und Mitgliedschaften
-bleiben unverändert. Diese Gruppen-ID ist der kanonische Default; die nur für
+bleiben unverändert. Diese Gruppen-ID bleibt der kanonische Default; die nur für
 Entwicklungsumgebungen verwendete Bezeichnung `privacy-officer` ist keine
 Produktrolle. Native
 Nextcloud-Administration bleibt für technische App-Verwaltung zuständig,
 erteilt aber kein Recht zur fachlichen Datenschutzkonfiguration.
 
+Eigentümer des optionalen Organigrammvertrags ist ausschließlich die
+eigenständige Laufzeit-App `flz_organization`. Vor der öffentlichen
+Serviceauflösung prüft der Consumer die native App-Aktivierung und den
+V1-Vertrag `1.0`; nur gültige Snapshots liefern Rollen und Bereiche.
+Fehlende, deaktivierte, inkompatible oder fehlerhafte Provider liefern keine
+Organisationsgruppen. Die eigene Standardgruppe bleibt davon unabhängig;
+LocalBase ist weder Provider noch Fallback. Es werden ausschließlich
+Gruppenkennungen und Bezeichnungen projiziert, keine vollständige
+Organisationsdefinition und keine personenbezogenen Mitgliedschaftsdaten.
+Providerfehler enthalten im technischen Log nur Providerkennung und
+Exceptionklasse.
+
 Die app-lokale Freigabesteuerung folgt derselben harten Rollentrennung:
-Ausschließlich aktuell bestätigte Mitglieder von `Datenschutzbeauftragte`
+Ausschließlich Konten mit dem Einzelrecht `temporary-admin-access.manage`
 dürfen einem aktuellen nativen Nextcloud-Administrationskonto einen
 UID-genauen fachlichen Vollzugriff von höchstens 24 Stunden erteilen oder ihn
 widerrufen. Dafür ist kein eigener nativer Adminstatus erforderlich. Die
 Steuerung liegt im authentifizierten App-Einstieg und nicht im technischen
 Nextcloud-Adminbereich. Ein natives Administrationskonto ohne aktive Freigabe
 erhält dort eine zustandssichere Meldung; der Direktlink zur Steuerung
-erscheint nur bei zusätzlicher Mitgliedschaft in `Datenschutzbeauftragte`.
+erscheint nur bei zusätzlichem Verwaltungsrecht.
 Gewöhnliche und andere unberechtigte Konten erhalten weder diesen
 administrativen Zustand noch den Link. API und fachlicher REVIEW-Zugriff
 prüfen die jeweilige Rolle beziehungsweise Freigabe unabhängig von der UI
@@ -143,7 +214,8 @@ und werden aus deren ursprünglichem fachlichem Trigger neu berechnet. Die
 eigene Adminhistorien-Policy führt jede Konfiguration mit fortlaufender
 Revision, Wirksamkeitszeitpunkt und Akteur und verweigert unberechtigte,
 veraltete oder beschädigte Änderungen ohne Nebenwirkung. Sie bleibt mindestens
-24 Monate auditierbar; die Gruppe `Datenschutzbeauftragte` überprüft die
+24 Monate auditierbar; Konten mit dem Einzelrecht
+`admin-history-retention.configure` überprüfen die
 Konfiguration mindestens jährlich. Bis zur ersten dokumentierten
 Konfiguration oder Prüfung gilt der Review als fällig.
 
@@ -190,9 +262,9 @@ Pilot-Policies zu:
 
 - `flz_data_protection:temporary_admin_access_history_delete` mit `P6M`
   ab tatsächlichem Ende der Freigabe;
-- `flzroom:temporary_admin_access_history_delete` mit `P6M` ab tatsächlichem
+- `flzrooms:temporary_admin_access_history_delete` mit `P6M` ab tatsächlichem
   Ende der Freigabe;
-- `flzroom:room_booking_delete` mit `P1Y` ab Buchungsende.
+- `flzrooms:room_booking_delete` mit `P1Y` ab Buchungsende.
 
 Die Vorschläge sind keine kundenlokale Rechts- oder Beteiligungsentscheidung.
 Es gibt keine benutzerbedienbare Einzellöschung und keine Auswahl einzelner
@@ -261,7 +333,21 @@ ungesperrte Daten werden wieder zur Löschung eingeplant. Unklarer oder
 veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe.
 
 Die lokalen Unit- und Contract-Tests ersetzen nicht die noch offene
-Runtime-Abnahme. Vor einem Releaseurteil sind mindestens frische Installation
+Runtime-Abnahme. **Teilnachweis 2026-12-08 (MariaDB 10.11 / NC 35.0.3.2,
+`tests/retention-v2-ddev-smoke.sh`):** echte Datenbanktransaktion mit Commit,
+Hold blockiert die Löschung, Wiederholung ohne Lost Update (stale),
+manipulierter Ausführungs-Token wird abgelehnt, Koordinator ohne technische
+Aktivierung fail-closed (`blocked`). Dabei wurden benannte Parameter in
+INSERT-VALUES (MariaDB-inkompatibel) in vier Repositories auf positionale
+Parameter umgestellt. **Teilnachweis 2026-12-09 (MariaDB 10.11 / NC 35.0.3.2,
+erweiterter Smoke):** Restore-Quarantäne — simulierter Backup-Restore des
+gelöschten Admin-Grants: die wiederhergestellte Freigabe wird nicht
+reaktiviert (`activeFor` liefert `null`), der Datensatz wird erneut als
+Kandidat geplant und in eigener Transaktion erneut gelöscht; außerdem
+Blocker-Nachweis: technische Aktivierung mit überfälliger
+`verification_due_at` erzeugt `technical_verification_due`,
+`executionAvailable` bleibt `false`, Koordinator fail-closed (`blocked`).
+Synthetische Daten aufgeräumt (0 Restzeilen). Vor einem Releaseurteil sind mindestens frische Installation
 beziehungsweise der nach der Entwicklungsphasenregel erforderliche Reinstall,
 Upgrade, reale Migration, Job-Wiederanlauf, echte Datenbanktransaktion,
 Nebenläufigkeit, Rollback vor Commit, Provider-/Consumer-Kombination und

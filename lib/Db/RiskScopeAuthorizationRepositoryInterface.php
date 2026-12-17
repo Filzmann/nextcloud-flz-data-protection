@@ -18,4 +18,9 @@ interface RiskScopeAuthorizationRepositoryInterface {
      * @return array<string, mixed>
      */
     public function appendIfCurrent(array $configuration, int $expectedRevision): array;
+
+    /**
+     * True, sobald mindestens eine bestätigte Datenschutzrollen-Autorisierung (dpo_confirmed = true) existiert.
+     */
+    public function hasConfirmedDpoAuthorization(): bool;
 }

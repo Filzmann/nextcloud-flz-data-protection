@@ -5,6 +5,8 @@ declare(strict_types=1);
 use OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\ScopeAuthorizationQueryEvent;
 use OCA\FlzDataProtection\Service\RiskScopeAuthorizationService;
+use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
+use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -19,6 +21,14 @@ $repository = new class implements RiskScopeAuthorizationRepositoryInterface {
     }
     public function history(string $scopeId): array {
         return array_values(array_filter($this->rows, static fn(array $row): bool => $row['scopeId'] === $scopeId));
+    }
+    public function hasConfirmedDpoAuthorization(): bool {
+        foreach ($this->rows as $row) {
+            if (!empty($row['dpoConfirmed'])) {
+                return true;
+            }
+        }
+        return false;
     }
     public function appendIfCurrent(array $configuration, int $expectedRevision): array {
         $actualRevision = (int)($this->latest($configuration['scopeId'])['revision'] ?? 0);
@@ -52,8 +62,11 @@ $session = new class implements IUserSession {
 $clock = new class implements ITimeFactory {
     public function now(): DateTimeImmutable { return new DateTimeImmutable('2026-10-01T10:00:00+00:00'); }
 };
-$service = new RiskScopeAuthorizationService($repository, $groups, $session, $clock);
-$scope = ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
+$permissionChecker = new class implements DataProtectionPermissionChecker {
+    public function has(string $permission): bool { return $permission === PermissionAssignmentsService::RISK_SCOPE_CONFIGURE; }
+};
+$service = new RiskScopeAuthorizationService($repository, $session, $clock, $permissionChecker);
+$scope = ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
 $configuration = [
     'scopeId' => $scope,
     'enabled' => true,

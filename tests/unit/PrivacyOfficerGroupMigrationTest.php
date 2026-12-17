@@ -83,8 +83,12 @@ if (preg_match('/<version>([^<]+)<\/version>/', $info, $versionMatch) !== 1
 }
 
 $application = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/AppInfo/Application.php');
-if (str_contains($application, 'createGroup(') || str_contains($application, 'Datenschutzbeauftragte')) {
+if (str_contains($application, 'createGroup(')) {
     throw new RuntimeException('Canonical group provisioning must remain in the versioned install/upgrade lifecycle, not ordinary request bootstrap.');
+}
+$migration = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Migration/Version000003Date202609250001.php');
+if (!str_contains($migration, 'Datenschutzbeauftragte')) {
+    throw new RuntimeException('The canonical group name must remain app-local in the versioned migration.');
 }
 
 echo "Data Protection privacy officer group migration tests passed.\n";
