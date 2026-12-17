@@ -229,5 +229,8 @@ OC.L10N.register(
     "{label}: unterschiedliche gespeicherte Angaben" : "{label}: differing stored details",
     "{reference}: {reason} ({action})" : "{reference}: {reason} ({action})",
     "{summary}: {count}-mal protokolliert." : "{summary}: logged {count} times.",
+    "Datenschutz-Cockpit" : "Data protection cockpit",
+    "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar." : "The fachlich administration for data protection officers (REVIEW, settings, admin grants) is collected in this app's data protection cockpit.",
+    "Zum Datenschutz-Cockpit" : "Open the data protection cockpit"
 },
 "nplurals=2; plural=(n != 1);");

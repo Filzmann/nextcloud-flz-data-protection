@@ -45,6 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('data-protection-app');
     if (root) {
         initializeTabs();
+        // Cockpit-Kacheln springen in den jeweiligen Tab.
+        root.addEventListener('click', (event) => {
+            const trigger = event.target instanceof Element ? event.target.closest('[data-goto-tab]') : null;
+            if (!trigger) return;
+            const tab = document.getElementById(`data-protection-${trigger.getAttribute('data-goto-tab')}-tab`);
+            if (tab) tab.click();
+        });
         loadRetentionReview();
         root.dataset.ready = 'true';
     }

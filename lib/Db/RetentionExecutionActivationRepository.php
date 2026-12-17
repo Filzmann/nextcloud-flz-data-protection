@@ -80,6 +80,49 @@ final class RetentionExecutionActivationRepository implements RetentionExecution
         return $row;
     }
 
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array {
+        $rows = $this->history();
+        $out = [];
+        $count = count($rows);
+        for ($i = 0; $i < $count - 1; $i++) {
+            $supersededAt = $rows[$i + 1]['createdAt'];
+            if ($supersededAt <= $cutoff) {
+                $row = $rows[$i];
+                $row['supersededAt'] = $supersededAt;
+                $out[] = $row;
+            }
+        }
+        return array_slice($out, $offset, $limit);
+    }
+
+    public function supersededAtOf(int $revision): ?DateTimeImmutable {
+        $rows = $this->history();
+        foreach ($rows as $i => $row) {
+            if ((int)$row['revision'] === $revision) {
+                return $i + 1 < count($rows) ? $rows[$i + 1]['createdAt'] : null;
+            }
+        }
+        return null;
+    }
+
+    public function findRevisionForUpdate(int $revision): ?array {
+        $qb = $this->db->getQueryBuilder();
+        $query = $qb->select('*')
+            ->from(self::TABLE)
+            ->where($qb->expr()->eq('revision', $qb->createNamedParameter($revision, IQueryBuilder::PARAM_INT)));
+        $this->lockForUpdate($query);
+        $row = $query->executeQuery()->fetchAssociative();
+        return $row === false ? null : $this->mapRow($row);
+    }
+
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->delete(self::TABLE)
+            ->where($qb->expr()->eq('revision', $qb->createNamedParameter($revision, IQueryBuilder::PARAM_INT)))
+            ->andWhere($qb->expr()->lt('revision', $qb->createNamedParameter($maxRevision, IQueryBuilder::PARAM_INT)))
+            ->executeStatement() > 0;
+    }
+
     /** @return array<string, array{0:mixed,1:int}> */
     private function columns(array $row): array {
         return [
@@ -136,5 +179,20 @@ final class RetentionExecutionActivationRepository implements RetentionExecution
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * SELECT ... FOR UPDATE nur auf Plattformen mit Row-Locking; SQLite
+     * unterstützt kein FOR UPDATE und würde sonst die Transaktion brechen.
+     */
+    private function lockForUpdate(\OCP\DB\QueryBuilder\IQueryBuilder $query): void {
+        if (!method_exists($query, 'forUpdate') || !method_exists($this->db, 'getDatabasePlatform')) {
+            return;
+        }
+        $platform = $this->db->getDatabasePlatform();
+        if ($platform instanceof \Doctrine\DBAL\Platforms\SqlitePlatform) {
+            return;
+        }
+        $query->forUpdate();
     }
 }

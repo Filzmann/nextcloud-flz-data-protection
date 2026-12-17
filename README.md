@@ -31,8 +31,10 @@ remain visible and are not replaced by heuristic fallback access.
   selectable organization groups from the enabled public V1 contract of
   `flz_organization`. Missing or incompatible organization providers leave only
   the app-owned default group available; LocalBase supplies no replacement
-  organization data. The authenticated app menu separates REVIEW
-  and fachliche settings into keyboard-accessible responsive tabs while retaining
+  organization data. The authenticated app menu opens with an overview cockpit
+  tab (provider coverage, open retention reviews, active admin grants, notices)
+  and separates REVIEW and fachliche settings into keyboard-accessible
+  responsive tabs while retaining
   each server-side permission gate. Tab interaction (click, arrow keys/Home/End,
   `aria-selected`, roving tabindex, panel switching via `aria-controls`) comes from
   the app-local flz_shared browser bundle 0.4.0 (`shared.ui.Tabs`, loaded as

@@ -288,7 +288,7 @@
         "conditions_or_holds": [
           "Nur die jeweils abgelöste Revision wird gelöscht; die aktive Profilkonfiguration bleibt unberührt.",
           "Aktive Sperren (Holds) blockieren die Löschung und dürfen nur durch die autorisierte Datenschutzrolle begründet und auditiert gesetzt oder aufgehoben werden.",
-          "Löschvorgang und Ergebnis werden im Audit protokolliert."
+          "Löschvorgang und Ergebnis werden im Audit protokolliert.","Der Löschpfad ist als V2-Provider (flz_data_protection:retention_execution_profile_revision_delete, P24M nach Supersession) implementiert und läuft ausschließlich nach technischer Aktivierung."
         ]
       },
       "logging": {
@@ -401,7 +401,7 @@
         "action": "delete",
         "conditions_or_holds": [
           "Technische Aktivierungsrevisionen bleiben 24 Monate ab Ablösung auditierbar.",
-          "Der Löschpfad für diese getrennte Konfigurationshistorie ist noch nicht implementiert und wird nicht unter der P6M-Adminhistorienpolicy ausgeführt."
+          "Der Löschpfad ist als V2-Provider (flz_data_protection:retention_execution_activation_revision_delete, P24M nach Supersession) implementiert und läuft ausschließlich nach technischer Aktivierung; er wird nie unter der P6M-Adminhistorienpolicy ausgeführt."
         ]
       },
       "logging": {

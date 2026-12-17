@@ -26,6 +26,10 @@ $repository = new class implements RetentionExecutionProfileRepositoryInterface 
     public function history(): array { return $this->rows; }
     public function historyForUid(string $uid, int $limit, int $offset, DateTimeImmutable $asOf): array { return array_slice(array_values(array_filter($this->rows, static fn(array $row): bool => ($row['changedBy'] ?? null) === $uid && ($row['createdAt'] ?? $asOf) <= $asOf)), $offset, $limit); }
     public function append(array $configuration): array { $this->rows[] = $configuration; return $configuration; }
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $groups = new class implements IGroupManager {
     public function isAdmin(string $uid): bool { return in_array($uid, ['native-admin', 'temporary-admin'], true); }
@@ -40,6 +44,11 @@ $session = new class implements IUserSession {
             public function getUID(): string { return $this->uid; }
         };
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $clock = new class implements ITimeFactory {
     public DateTimeImmutable $value;

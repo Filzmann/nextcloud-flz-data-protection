@@ -23,6 +23,7 @@ use OCA\FlzDataProtection\Privacy\DataProtectionPersonalDataProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionProcessingMetadataProviderListener;
 use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionProviderListener;
 use OCA\FlzDataProtection\Privacy\AdminHistoryRetentionExecutionProviderListener;
+use OCA\FlzDataProtection\Privacy\RetentionRevisionHistoryExecutionProviderListener;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
@@ -66,10 +67,12 @@ final class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
+        $context->registerCapability(\OCA\FlzDataProtection\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, DataProtectionPersonalDataProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, DataProtectionProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterRetentionProvidersEvent::class, AdminHistoryRetentionProviderListener::class);
         $context->registerEventListener(RegisterRetentionExecutionProvidersEvent::class, AdminHistoryRetentionExecutionProviderListener::class);
+        $context->registerEventListener(RegisterRetentionExecutionProvidersEvent::class, RetentionRevisionHistoryExecutionProviderListener::class);
         $context->registerEventListener(ScopeAuthorizationQueryEvent::class, ScopeAuthorizationQueryListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, DataProtectionPermissionProviderListener::class);
         $context->registerCapability(DataProtectionCapability::class);

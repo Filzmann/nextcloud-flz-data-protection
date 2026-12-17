@@ -20,6 +20,8 @@ final class RetentionExecutionActivationService implements RetentionExecutionPro
         'flzrooms:room_booking_delete',
         'flzrooms:temporary_admin_access_history_delete',
         'flz_data_protection:temporary_admin_access_history_delete',
+        'flz_data_protection:retention_execution_activation_revision_delete',
+        'flz_data_protection:retention_execution_profile_revision_delete',
     ];
 
     public function __construct(

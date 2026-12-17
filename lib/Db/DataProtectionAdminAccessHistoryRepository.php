@@ -92,9 +92,7 @@ final class DataProtectionAdminAccessHistoryRepository implements DataProtection
         $query = $qb->select(...self::COLUMNS)
             ->from(self::TABLE)
             ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
-        if (method_exists($query, 'forUpdate')) {
-            $query->forUpdate();
-        }
+        $this->lockForUpdate($query);
         $row = $query->executeQuery()->fetchAssociative();
         return $row === false ? null : $this->mapRow($row);
     }
@@ -130,5 +128,20 @@ final class DataProtectionAdminAccessHistoryRepository implements DataProtection
         return $value instanceof DateTimeInterface
             ? DateTimeImmutable::createFromInterface($value)
             : new DateTimeImmutable((string)$value, new DateTimeZone('UTC'));
+    }
+
+    /**
+     * SELECT ... FOR UPDATE nur auf Plattformen mit Row-Locking; SQLite
+     * unterstützt kein FOR UPDATE und würde sonst die Transaktion brechen.
+     */
+    private function lockForUpdate(\OCP\DB\QueryBuilder\IQueryBuilder $query): void {
+        if (!method_exists($query, 'forUpdate') || !method_exists($this->db, 'getDatabasePlatform')) {
+            return;
+        }
+        $platform = $this->db->getDatabasePlatform();
+        if ($platform instanceof \Doctrine\DBAL\Platforms\SqlitePlatform) {
+            return;
+        }
+        $query->forUpdate();
     }
 }

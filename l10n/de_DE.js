@@ -236,6 +236,9 @@ OC.L10N.register(
   "{label}, interne Kennung {id}": "{label}, interne Kennung {id}",
   "{label}: unterschiedliche gespeicherte Angaben": "{label}: unterschiedliche gespeicherte Angaben",
   "{reference}: {reason} ({action})": "{reference}: {reason} ({action})",
-  "{summary}: {count}-mal protokolliert.": "{summary}: {count}-mal protokolliert."
+  "{summary}: {count}-mal protokolliert.": "{summary}: {count}-mal protokolliert.",
+  "Datenschutz-Cockpit": "Datenschutz-Cockpit",
+  "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.": "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.",
+  "Zum Datenschutz-Cockpit": "Zum Datenschutz-Cockpit"
 }
 );
