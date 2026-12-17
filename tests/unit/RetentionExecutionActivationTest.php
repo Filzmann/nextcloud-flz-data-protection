@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use OCA\FlzDataProtection\Db\RetentionExecutionActivationRepositoryInterface;
+use OCA\FlzDataProtection\Tests\Support\FakeL10N;
 use OCA\FlzDataProtection\Controller\RetentionExecutionActivationController;
 use OCA\FlzDataProtection\Service\RetentionExecutionActivationService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -51,6 +52,11 @@ $repository = new class implements RetentionExecutionActivationRepositoryInterfa
         $this->rows[] = $configuration;
         return $configuration;
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $groups = new class implements IGroupManager {
     public function isAdmin(string $uid): bool { return $uid === 'operator'; }
@@ -73,11 +79,13 @@ $clock = new class implements ITimeFactory {
 };
 
 $service = new RetentionExecutionActivationService($repository, $groups, $session, $clock);
-$controller = new RetentionExecutionActivationController(new class implements IRequest {}, $service);
+$controller = new RetentionExecutionActivationController(new class implements IRequest {}, $service, new FakeL10N());
 $recommended = [
-    'flzroom:room_booking_delete',
-    'flzroom:temporary_admin_access_history_delete',
+    'flzrooms:room_booking_delete',
+    'flzrooms:temporary_admin_access_history_delete',
     'flz_data_protection:temporary_admin_access_history_delete',
+    'flz_data_protection:retention_execution_activation_revision_delete',
+    'flz_data_protection:retention_execution_profile_revision_delete',
 ];
 
 $initial = $service->status();

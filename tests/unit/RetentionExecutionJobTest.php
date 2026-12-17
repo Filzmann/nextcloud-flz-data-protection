@@ -15,7 +15,7 @@ $events = new class implements IEventDispatcher {
 };
 $profile = new class implements RetentionExecutionProfileStatus {
     public function status(): array {
-        return ['executionAvailable'=>true, 'configuration'=>['approvedPolicyIds'=>['flzroom:room_booking_delete']]];
+        return ['executionAvailable'=>true, 'configuration'=>['approvedPolicyIds'=>['flzrooms:room_booking_delete']]];
     }
 };
 $logger = new class implements LoggerInterface {
@@ -40,7 +40,7 @@ try {
     $run->invoke($job, null);
     throw new RuntimeException('Ein fehlgeschlagener Retention-Lauf wurde vom Background-Job als Erfolg behandelt.');
 } catch (RuntimeException $error) {
-    if ($error->getMessage() !== 'Retention execution failed: provider_discovery_failed') {
+    if ($error->getMessage() !== 'Retention-Ausführung fehlgeschlagen: provider_discovery_failed') {
         throw $error;
     }
 }

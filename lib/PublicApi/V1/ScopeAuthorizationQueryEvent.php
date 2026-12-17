@@ -14,7 +14,7 @@ use OCP\EventDispatcher\Event;
  */
 final class ScopeAuthorizationQueryEvent extends Event {
     public const CONTRACT_VERSION = '1.0';
-    public const FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION = 'flzroom.secretariat_foreign_booking_intervention';
+    public const FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION = 'flzrooms.secretariat_foreign_booking_intervention';
 
     private string $status = 'unanswered';
 

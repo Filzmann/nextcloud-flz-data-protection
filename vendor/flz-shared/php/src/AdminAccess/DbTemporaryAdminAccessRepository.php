@@ -2,24 +2,54 @@
 
 declare(strict_types=1);
 
-namespace OCA\FlzDataProtection\Db;
+namespace OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess;
 
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
 use Throwable;
 
-final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAccessRepositoryInterface {
-    public function __construct(private IDBConnection $db) {
+/**
+ * Gebundener Datenzugriff auf aktive und historische Admin-Freigaben.
+ * Der Tabellenname ist app-lokal und wird als Konstruktor-Parameter injiziert;
+ * das Schema (id, target_uid, granted_by, starts_at, ends_at, revoked_at,
+ * revoked_by, created_at) bleibt pro App in dessen Migration definiert.
+ *
+ * Schreibzugriffe (replaceActive/revokeActive) werden pro Ziel-UID über einen
+ * exklusiven nativen Lock serialisiert, damit parallele activate/revoke keine
+ * Race-Fenster öffnen (fail-closed: Lock-Konflikt propagiert LockedException,
+ * es wird nichts geschrieben).
+ */
+final class DbTemporaryAdminAccessRepository implements TemporaryAdminAccessRepositoryInterface
+{
+    private const COLUMNS = ['id', 'target_uid', 'granted_by', 'starts_at', 'ends_at', 'revoked_at', 'revoked_by'];
+
+    public function __construct(
+        private IDBConnection $db,
+        private string $tableName,
+        private ?ILockingProvider $locking = null,
+    ) {}
+
+    public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array
+    {
+        $lockKey = $this->lockKey($targetUid);
+        $this->acquire($lockKey);
+        try {
+            return $this->replaceActiveLocked($targetUid, $grantedBy, $startsAt, $endsAt);
+        } finally {
+            $this->release($lockKey);
+        }
     }
 
-    public function replaceActive(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array {
+    private function replaceActiveLocked(string $targetUid, string $grantedBy, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array
+    {
         $this->db->beginTransaction();
         try {
             $qb = $this->db->getQueryBuilder();
-            $qb->update('flz_dp_admin_access')
+            $qb->update($this->tableName)
                 ->set('revoked_at', $qb->createNamedParameter($startsAt, IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
                 ->set('revoked_by', $qb->createNamedParameter($grantedBy, IQueryBuilder::PARAM_STR))
                 ->where($qb->expr()->eq('target_uid', $qb->createNamedParameter($targetUid, IQueryBuilder::PARAM_STR)))
@@ -29,7 +59,7 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
                 ->executeStatement();
 
             $qb = $this->db->getQueryBuilder();
-            $qb->insert('flz_dp_admin_access')
+            $qb->insert($this->tableName)
                 ->setValue('target_uid', $qb->createNamedParameter($targetUid, IQueryBuilder::PARAM_STR))
                 ->setValue('granted_by', $qb->createNamedParameter($grantedBy, IQueryBuilder::PARAM_STR))
                 ->setValue('starts_at', $qb->createNamedParameter($startsAt, IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
@@ -53,13 +83,24 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
             'endsAt' => $endsAt,
             'revokedAt' => null,
             'revokedBy' => null,
-            'createdAt' => $startsAt,
         ];
     }
 
-    public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool {
+    public function revokeActive(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool
+    {
+        $lockKey = $this->lockKey($targetUid);
+        $this->acquire($lockKey);
+        try {
+            return $this->revokeActiveLocked($targetUid, $revokedBy, $revokedAt);
+        } finally {
+            $this->release($lockKey);
+        }
+    }
+
+    private function revokeActiveLocked(string $targetUid, string $revokedBy, DateTimeImmutable $revokedAt): bool
+    {
         $qb = $this->db->getQueryBuilder();
-        return $qb->update('flz_dp_admin_access')
+        return $qb->update($this->tableName)
             ->set('revoked_at', $qb->createNamedParameter($revokedAt, IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
             ->set('revoked_by', $qb->createNamedParameter($revokedBy, IQueryBuilder::PARAM_STR))
             ->where($qb->expr()->eq('target_uid', $qb->createNamedParameter($targetUid, IQueryBuilder::PARAM_STR)))
@@ -69,10 +110,11 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
             ->executeStatement() > 0;
     }
 
-    public function activeFor(string $targetUid, DateTimeImmutable $at): ?array {
+    public function activeFor(string $targetUid, DateTimeImmutable $at): ?array
+    {
         $qb = $this->db->getQueryBuilder();
-        $row = $qb->select('id', 'target_uid', 'granted_by', 'starts_at', 'ends_at', 'revoked_at', 'revoked_by', 'created_at')
-            ->from('flz_dp_admin_access')
+        $row = $qb->select(...self::COLUMNS)
+            ->from($this->tableName)
             ->where($qb->expr()->eq('target_uid', $qb->createNamedParameter($targetUid, IQueryBuilder::PARAM_STR)))
             ->andWhere($qb->expr()->isNull('revoked_at'))
             ->andWhere($qb->expr()->lte('starts_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATETIME_IMMUTABLE)))
@@ -85,10 +127,11 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
         return $row === false ? null : $this->mapRow($row);
     }
 
-    public function history(): array {
+    public function history(): array
+    {
         $qb = $this->db->getQueryBuilder();
-        $rows = $qb->select('id', 'target_uid', 'granted_by', 'starts_at', 'ends_at', 'revoked_at', 'revoked_by', 'created_at')
-            ->from('flz_dp_admin_access')
+        $rows = $qb->select(...self::COLUMNS)
+            ->from($this->tableName)
             ->orderBy('starts_at', 'DESC')
             ->setMaxResults(200)
             ->executeQuery()
@@ -97,18 +140,17 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
         return array_map([$this, 'mapRow'], $rows);
     }
 
-    public function historyForUid(string $uid, int $limit, DateTimeImmutable $asOf): array {
+    public function historyForUid(string $uid, int $limit): array
+    {
         $qb = $this->db->getQueryBuilder();
-        $rows = $qb->select('id', 'target_uid', 'granted_by', 'starts_at', 'ends_at', 'revoked_at', 'revoked_by', 'created_at')
-            ->from('flz_dp_admin_access')
+        $rows = $qb->select(...self::COLUMNS)
+            ->from($this->tableName)
             ->where($qb->expr()->orX(
                 $qb->expr()->eq('target_uid', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR)),
                 $qb->expr()->eq('granted_by', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR)),
                 $qb->expr()->eq('revoked_by', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR)),
             ))
-            ->andWhere($qb->expr()->lte('created_at', $qb->createNamedParameter($asOf, IQueryBuilder::PARAM_DATETIME_IMMUTABLE)))
-            ->orderBy('created_at', 'DESC')
-            ->addOrderBy('id', 'DESC')
+            ->orderBy('starts_at', 'DESC')
             ->setMaxResults($limit)
             ->executeQuery()
             ->fetchAllAssociative();
@@ -116,31 +158,24 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
         return array_map([$this, 'mapRow'], $rows);
     }
 
-    public function endedBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array {
-        $qb = $this->db->getQueryBuilder();
-        $rows = $qb->select('id','target_uid','granted_by','starts_at','ends_at','revoked_at','revoked_by','created_at')
-            ->from('flz_dp_admin_access')
-            ->where($qb->expr()->orX(
-                $qb->expr()->lte('revoked_at',$qb->createNamedParameter($cutoff,IQueryBuilder::PARAM_DATETIME_IMMUTABLE)),
-                $qb->expr()->andX(
-                    $qb->expr()->isNull('revoked_at'),
-                    $qb->expr()->lte('ends_at',$qb->createNamedParameter($cutoff,IQueryBuilder::PARAM_DATETIME_IMMUTABLE)),
-                ),
-            ))
-            ->orderBy('ends_at','ASC')->addOrderBy('id','ASC')
-            ->setFirstResult($offset)->setMaxResults($limit)->executeQuery()->fetchAllAssociative();
-        return array_map([$this,'mapRow'],$rows);
+    /** Lock-Key pro App-Tabelle und Ziel-UID; exklusiv, damit activate/revoke serialisiert laufen. */
+    private function lockKey(string $targetUid): string
+    {
+        return $this->tableName . '/' . $targetUid;
     }
 
-    public function findForUpdate(int $id): ?array {
-        $qb=$this->db->getQueryBuilder();$query=$qb->select('id','target_uid','granted_by','starts_at','ends_at','revoked_at','revoked_by','created_at')->from('flz_dp_admin_access')->where($qb->expr()->eq('id',$qb->createNamedParameter($id,IQueryBuilder::PARAM_INT)));if(method_exists($query,'forUpdate'))$query->forUpdate();$row=$query->executeQuery()->fetchAssociative();return$row===false?null:$this->mapRow($row);
+    private function acquire(string $lockKey): void
+    {
+        $this->locking?->acquireLock($lockKey, ILockingProvider::LOCK_EXCLUSIVE);
     }
 
-    public function deleteIfActualEnd(int $id,DateTimeImmutable $actualEnd):bool {
-        $qb=$this->db->getQueryBuilder();return$qb->delete('flz_dp_admin_access')->where($qb->expr()->eq('id',$qb->createNamedParameter($id,IQueryBuilder::PARAM_INT)))->andWhere($qb->expr()->orX($qb->expr()->eq('revoked_at',$qb->createNamedParameter($actualEnd,IQueryBuilder::PARAM_DATETIME_IMMUTABLE)),$qb->expr()->andX($qb->expr()->isNull('revoked_at'),$qb->expr()->eq('ends_at',$qb->createNamedParameter($actualEnd,IQueryBuilder::PARAM_DATETIME_IMMUTABLE)))))->executeStatement()>0;
+    private function release(string $lockKey): void
+    {
+        $this->locking?->releaseLock($lockKey, ILockingProvider::LOCK_EXCLUSIVE);
     }
 
-    private function mapRow(array $row): array {
+    private function mapRow(array $row): array
+    {
         return [
             'id' => (int)$row['id'],
             'targetUid' => (string)$row['target_uid'],
@@ -149,11 +184,11 @@ final class TemporaryAdminAccessRepository implements ExecutableTemporaryAdminAc
             'endsAt' => $this->date($row['ends_at']),
             'revokedAt' => $row['revoked_at'] === null ? null : $this->date($row['revoked_at']),
             'revokedBy' => $row['revoked_by'] === null ? null : (string)$row['revoked_by'],
-            'createdAt' => $this->date($row['created_at']),
         ];
     }
 
-    private function date(mixed $value): DateTimeImmutable {
+    private function date(mixed $value): DateTimeImmutable
+    {
         return $value instanceof DateTimeInterface
             ? DateTimeImmutable::createFromInterface($value)
             : new DateTimeImmutable((string)$value, new DateTimeZone('UTC'));

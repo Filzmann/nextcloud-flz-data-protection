@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use OCA\FlzDataProtection\Db\RetentionExecutionProfileRepositoryInterface;
+use OCA\FlzDataProtection\Tests\Support\FakeL10N;
 use OCA\FlzDataProtection\Controller\RetentionExecutionProfileController;
 use OCA\FlzDataProtection\Service\RetentionExecutionProfileService;
+use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
+use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -23,6 +26,10 @@ $repository = new class implements RetentionExecutionProfileRepositoryInterface 
     public function history(): array { return $this->rows; }
     public function historyForUid(string $uid, int $limit, int $offset, DateTimeImmutable $asOf): array { return array_slice(array_values(array_filter($this->rows, static fn(array $row): bool => ($row['changedBy'] ?? null) === $uid && ($row['createdAt'] ?? $asOf) <= $asOf)), $offset, $limit); }
     public function append(array $configuration): array { $this->rows[] = $configuration; return $configuration; }
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $groups = new class implements IGroupManager {
     public function isAdmin(string $uid): bool { return in_array($uid, ['native-admin', 'temporary-admin'], true); }
@@ -37,6 +44,11 @@ $session = new class implements IUserSession {
             public function getUID(): string { return $this->uid; }
         };
     }
+
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array { return []; }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable { return null; }
+    public function findRevisionForUpdate(int $revision): ?array { return null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool { return false; }
 };
 $clock = new class implements ITimeFactory {
     public DateTimeImmutable $value;
@@ -44,7 +56,14 @@ $clock = new class implements ITimeFactory {
     public function now(): DateTimeImmutable { return $this->value; }
 };
 
-$service = new RetentionExecutionProfileService($repository, $groups, $session, $clock);
+$permissionChecker = new class($session) implements DataProtectionPermissionChecker {
+    public function __construct(private IUserSession $session) {}
+    public function has(string $permission): bool {
+        return $permission === PermissionAssignmentsService::EXECUTION_PROFILE_CONFIGURE
+            && $this->session->getUser()?->getUID() === 'dpo';
+    }
+};
+$service = new RetentionExecutionProfileService($repository, $session, $clock, $permissionChecker);
 $empty = $service->status();
 $assertSame('REVIEW', $empty['action'], 'Eine leere Installation muss REVIEW-only starten.');
 $assertSame(true, $empty['setupRequired'], 'Eine leere Installation muss die verpflichtende DPO-Ersteinrichtung ausweisen.');
@@ -78,7 +97,7 @@ $collective = [
     'expectedRevision' => 0,
 ];
 
-$controller = new RetentionExecutionProfileController(new class implements IRequest {}, $service);
+$controller = new RetentionExecutionProfileController(new class implements IRequest {}, $service, new FakeL10N());
 $rowsBeforeIncompleteSetup = $repository->rows;
 $assertSame(400, $controller->save(['expectedRevision' => 0])->getStatus(), 'Eine unvollständige Ersteinrichtung muss als ungültig abgewiesen werden.');
 $assertSame($rowsBeforeIncompleteSetup, $repository->rows, 'Eine unvollständige Ersteinrichtung darf keine Profilrevision erzeugen.');

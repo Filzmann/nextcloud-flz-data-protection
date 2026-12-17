@@ -16,7 +16,10 @@ Offene app-lokale Produkt- und Retentionaufgaben stehen ausschließlich in
 `ROADMAP.md`; implementierter Umfang steht in `README.md`.
 
 Die App ist eine eigenständige Kategorie-B-Laufzeit-App ohne verpflichtende
-Abhängigkeit zu LocalBase, OrgSuite oder einer Fachapp. Sie liest und ändert
+Abhängigkeit zu LocalBase, OrgSuite oder einer Fachapp. Sie bildet zusammen mit
+`flz_permission_matrix` die Datenschutz-Suite (ds) von OrgSuite und registriert
+ihren Hauptnavigationseintrag daher benutzerbezogen über den
+StandaloneNavigationListener (Fallback-Regel), nicht statisch in der info.xml. Sie liest und ändert
 niemals Tabellen, Entitäten, AppConfig-/UserConfig-Werte, Dateien oder
 AppData-Strukturen anderer Apps direkt. Fehlende Provider bleiben sichtbar;
 SQL-, Reflection-, Datei-, Volltext- oder Migrationsarchiv-Fallbacks sind
@@ -76,6 +79,9 @@ fehlendem sicheren Rückbau wird nicht implementiert.
 
 ## Tests und Definition of Done
 
+- Lokalisierung (ZM-06): Sichtbare Texte ausschließlich über Nextcloud-l10n — deutsche Quelltexte via `IL10N::t()`/`window.t('flz_data_protection', …)`, Kataloge `l10n/en.*` und `l10n/en_GB.*` (Englisch); technische IDs bleiben unübersetzt. `tests/Ui/L10nCatalogContractTest.php` erzwingt das Rohtext-Gate (siehe `docs/l10n-inventory.md`).
+
+
 - PHP: `php tests/run.php`
 - JavaScript: `node tests/run-js.mjs`
 - Zusätzlich `git diff --check` und die Parent-Strukturprüfung.
@@ -102,6 +108,19 @@ fehlendem sicheren Rückbau wird nicht implementiert.
 - `AGENTS.md` enthält ausschließlich verbindliche Arbeits-, Sicherheits-,
   Architektur- und Prüfregeln. Zusätzliche Dokumente werden in `README.md`
   mit eindeutiger Zuständigkeit eingeordnet.
+
+## Bedienungsbeständigkeit
+
+„Was funktioniert, darf bleiben“ (verbindlich ab 2026-12-04): Bewährte
+Navigation, Bezeichnungen, Position und Reihenfolge häufig benutzter
+Bedienelemente, Symbole, semantische Farben, Standardwerte und Interaktionen
+bleiben erhalten; sichtbare Änderungen brauchen einen konkreten Nutzen und
+erfolgen als kleinste wirksame Änderung. Die vollständige Regel steht im
+lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and accessibility
+contract“). Das Release-Gate „Bedienungsregression“ ist in
+`docs/manual-acceptance.md` verankert; wesentliche geplante Änderungen am
+erlernten Bedienablauf benötigen vor regulärer Umsetzung bzw. Veröffentlichung
+die explizite Freigabe durch Simon.
 
 ## Parent-Governance-Vertrag: 2
 
