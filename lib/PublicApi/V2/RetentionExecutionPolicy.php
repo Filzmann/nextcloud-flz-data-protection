@@ -28,6 +28,7 @@ final class RetentionExecutionPolicy {
     }
 
     public function policyId(): string { return $this->policyId; }
+    public function trigger(): string { return $this->trigger; }
     public function durationPeriod(): string { return $this->durationPeriod; }
     public function action(): string { return $this->action; }
     public function version(): string { return $this->version; }

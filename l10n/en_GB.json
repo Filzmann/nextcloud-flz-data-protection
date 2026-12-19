@@ -238,6 +238,15 @@
     "{summary}: {count}-mal protokolliert.": "{summary}: logged {count} times.",
     "Datenschutz-Cockpit": "Data protection cockpit",
     "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.": "The fachlich administration for data protection officers (REVIEW, settings, admin grants) is collected in this app's data protection cockpit.",
-    "Zum Datenschutz-Cockpit": "Open the data protection cockpit"
+    "Zum Datenschutz-Cockpit": "Open the data protection cockpit",
+    "Ungültiger Bewertungszeitpunkt.": "Invalid evaluation time.",
+    "Die Batchgrenze des Vertragstests ist ungültig.": "The contract test batch limit is invalid.",
+    "Der V2-Ausführungsprovider erfüllt den Registrierungsvertrag nicht (Version, DELETE-Policies, eindeutige IDs).": "The V2 execution provider does not fulfil the registration contract (version, DELETE policies, unique IDs).",
+    "Die V2-Policy verletzt die Vertragssemantik: ": "The V2 policy violates the contract semantics: ",
+    "Gemeldeter Hold ohne aktiven Hold: ": "Reported hold without an active hold: ",
+    "Kandidat mit aktivem Hold in der Planliste: ": "Candidate with an active hold in the plan list: ",
+    "Erneute Ausführung löschte denselben Datensatz zweimal: ": "Repeated execution deleted the same record twice: ",
+    "Ein manipulierter Ausführungstoken führte zur Löschung: ": "A tampered execution token led to deletion: ",
+    "Die Wiederherstellungs-Revalidierung wurde zwischenzeitlich geändert.": "The restore revalidation was changed in the meantime."
   }
 }

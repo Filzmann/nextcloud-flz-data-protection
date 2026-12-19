@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use OCA\FlzDataProtection\BackgroundJob\RetentionExecutionJob;
+use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\Service\RetentionExecutionCoordinator;
 use OCA\FlzDataProtection\Service\RetentionExecutionProfileStatus;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -32,7 +33,12 @@ $logger = new class implements LoggerInterface {
 $clock = new class implements ITimeFactory {
     public function now(): DateTimeImmutable { return new DateTimeImmutable('2026-09-29T10:00:00+00:00'); }
 };
-$job = new RetentionExecutionJob($clock, new RetentionExecutionCoordinator($events, $profile, $logger));
+$noHolds = new class implements RetentionHoldRepositoryInterface {
+    public function activeFor(string $policyId, string $recordReference): ?array { return null; }
+    public function place(string $policyId, string $recordReference, string $reasonCode, string $evidenceReference, string $placedBy, DateTimeImmutable $placedAt, DateTimeImmutable $reviewDueAt): int { return 1; }
+    public function releaseActive(string $policyId, string $recordReference, string $releasedBy, DateTimeImmutable $releasedAt): bool { return false; }
+};
+$job = new RetentionExecutionJob($clock, new RetentionExecutionCoordinator($events, $profile, $noHolds, $logger));
 $run = new ReflectionMethod($job, 'run');
 $run->setAccessible(true);
 
