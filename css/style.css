@@ -1,12 +1,6 @@
+/* Shell-Basis (Breite, Hintergrund, Scrolling, Fokus) kommt aus .flz-app-shell (js/shared/app-shell.js). */
 #data-protection-app {
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
     padding: 20px;
-    color: var(--color-main-text);
-    background: var(--color-main-background);
 }
 
 .data-protection-header,
@@ -46,34 +40,19 @@
     outline-offset: 2px;
 }
 
-.data-protection-tablist {
-    display: flex;
+/* Tablist-Basis (flex, gap, border-bottom, selected/focus) kommt aus .flz-tabs; nur app-spezifische Abweichungen bleiben. */
+#data-protection-app .data-protection-tablist {
     width: min(100%, 960px);
     gap: 4px;
     margin: 0 auto 16px;
     overflow-x: auto;
-    border-bottom: 1px solid var(--color-border);
 }
 
-.data-protection-tab {
+#data-protection-app .data-protection-tab {
     flex: 0 0 auto;
     min-height: 40px;
     padding: 6px 14px;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    background: transparent;
     color: var(--color-main-text);
-}
-
-.data-protection-tab[aria-selected="true"] {
-    border-bottom-color: var(--color-primary-element);
-    font-weight: 600;
-}
-
-.data-protection-tab:focus-visible {
-    outline: 2px solid var(--color-primary-element);
-    outline-offset: -2px;
 }
 
 .data-protection-area {

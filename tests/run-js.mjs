@@ -68,8 +68,10 @@ const bundleOverlay = readFileSync(new URL('../js/shared/overlay.js', import.met
 for (const contract of ['class="flz-shared-warn-trigger"', "'shared/overlay'"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
 if (!bundleOverlay.includes('.flz-shared-warn-trigger') || !bundleOverlay.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.');
 const indexScriptLine = template.split('\n').find((line) => line.includes("script('flz_data_protection'")) || '';
-if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.4.0) wird nicht app-lokal geladen.');
+if (!indexScriptLine.includes("'shared/app-shell'")) throw new Error('templates/index.php: shared/app-shell (Browser-Bundle 0.5.0) wird nicht app-lokal geladen.');
+if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.5.0) wird nicht app-lokal geladen.');
 if (indexScriptLine.indexOf("'shared/tabs'") > indexScriptLine.indexOf("'main'")) throw new Error('templates/index.php: shared/tabs wird nicht vor dem Konsumenten main.js geladen.');
+if (!template.includes('<main id="data-protection-app" class="flz-app-shell"')) throw new Error('App-Root traegt die flz-app-shell-Klasse nicht.');
 if (!overlayHtml.includes('id="data-protection-full-access-form"')) throw new Error('App-lokale Adminfreigabe fehlt im gerenderten Partial.');
 if (!overlayHtml.includes('value="1440"')) throw new Error('Die maximale Dauer von 24 Stunden fehlt im gerenderten Partial.');
 if (adminTemplate.includes('name="allow_nextcloud_admin_review"')) throw new Error('Der alte unbefristete Adminzugriff ist noch konfigurierbar.');
@@ -103,7 +105,9 @@ if (!reportView.includes('Noch sind keine Datenschutzprovider registriert.')) th
 if (script.includes('/api/v1/self-service-report')) throw new Error('App-Menü lädt weiterhin den persönlichen Self-Service-Bericht.');
 if (!personalScript.includes('/api/v1/self-service-report')) throw new Error('Self-Service-Bericht wird in der persönlichen Einstellung nicht geladen.');
 if (!personalScript.includes("setAttribute('role', 'alert')")) throw new Error('Ladefehler besitzt keine zugängliche Fehlermeldung.');
-if (!/\#data-protection-app\s*\{[^}]*height:\s*100%[^}]*min-height:\s*0[^}]*overflow-y:\s*auto/s.test(style)) throw new Error('Scrollvertrag fehlt.');
+if (!/data-protection-tablist flz-tabs" role="tablist"/.test(template)) throw new Error('Tablist traegt die flz-tabs-Klasse nicht.');
+// Scrollvertrag (height:100%, min-height:0, overflow-y:auto) kommt aus .flz-app-shell (shared/app-shell.js).
+if (/\#data-protection-app\s*\{[^}]*overflow-y/s.test(style)) throw new Error('App-Root dupliziert die Shell-Basis-CSS.');
 if (!script.includes("dataset.ready = 'true'") || !personalScript.includes("dataset.ready = 'true'")) throw new Error('Bereichsinitialisierung fehlt.');
 
 console.log('Filzmann Data Protection JavaScript/app contract passed.');

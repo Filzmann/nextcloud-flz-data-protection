@@ -1,5 +1,5 @@
 <?php
-script('flz_data_protection', ['retention-view', 'shared/overlay', 'admin-access', 'retention-policy', 'retention-execution-profile', 'risk-scope-authorization', 'admin', 'shared/tabs', 'main']);
+script('flz_data_protection', ['retention-view', 'shared/app-shell', 'shared/overlay', 'admin-access', 'retention-policy', 'retention-execution-profile', 'risk-scope-authorization', 'admin', 'shared/tabs', 'main']);
 style('flz_data_protection', 'style');
 $showSettings = ($_['canConfigureAdminHistoryRetention'] ?? false)
     || ($_['canConfigureRetentionExecutionProfile'] ?? false)
@@ -16,7 +16,7 @@ $organizationGroups = is_array($permissionSettings['organization_groups'] ?? nul
 $groupOptions = is_array($organizationGroups['options'] ?? null) ? $organizationGroups['options'] : [];
 ?>
 
-<main id="data-protection-app" aria-labelledby="data-protection-heading">
+<main id="data-protection-app" class="flz-app-shell" aria-labelledby="data-protection-heading">
 <?php require __DIR__ . '/partials/frontend/header.php'; ?>
 <?php require __DIR__ . '/partials/frontend/tabs.php'; ?>
 <?php require __DIR__ . '/partials/frontend/panel-overview.php'; ?>
