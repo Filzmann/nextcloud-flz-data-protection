@@ -7,7 +7,7 @@
     </header>
 
     <?php if ($_['showMissingAdminGrant'] ?? false): ?>
-        <section hidden class="data-protection-report data-protection-warning" aria-labelledby="data-protection-admin-access-required-heading">
+        <section hidden class="data-protection-report data-protection-warning flz-box" aria-labelledby="data-protection-admin-access-required-heading">
             <h2 id="data-protection-admin-access-required-heading">Kein fachlicher Admin-Vollzugriff</h2>
             <p>Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Für den geschützten REVIEW-Bereich fehlt eine aktive app-lokale Freigabe.</p>
             <?php if ($_['showAdminAccessLink'] ?? false): ?>

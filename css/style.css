@@ -93,7 +93,8 @@
     max-width: 960px;
 }
 
-.data-protection-warning {
+/* Box-Basis (border, radius, padding, background) kommt aus .flz-box (js/shared/components.js); nur app-spezifische Abweichungen bleiben als Verbundselektoren. */
+.flz-box.data-protection-warning {
     padding: 16px;
     border-inline-start: 4px solid var(--color-warning);
     background: var(--color-background-dark);
@@ -109,17 +110,16 @@
     margin: 0 0 16px;
 }
 
-.data-protection-report,
-.data-protection-provider,
-.data-protection-entry {
+.flz-box.data-protection-report,
+.flz-box.data-protection-provider,
+.flz-box.data-protection-entry {
     box-sizing: border-box;
-    border: 1px solid var(--color-border);
     border-radius: var(--border-radius-large);
-    background: var(--color-background-dark);
 }
 
-.data-protection-report {
+.flz-box.data-protection-report {
     padding: 16px;
+    background: var(--color-background-dark);
 }
 
 .data-protection-report > h2,
@@ -129,16 +129,13 @@
     margin-top: 0;
 }
 
-.data-protection-provider {
+.flz-box.data-protection-provider {
     margin-top: 12px;
     padding: 14px;
-    background: var(--color-main-background);
 }
 
 .data-protection-entry {
     margin-top: 10px;
-    padding: 12px;
-    background: var(--color-main-background);
 }
 
 .data-protection-common {
@@ -194,9 +191,9 @@
     overflow-wrap: anywhere;
 }
 
+/* overflow-x:auto kommt aus .flz-table-wrap (js/shared/components.js). */
 .data-protection-table-wrapper {
     max-width: 100%;
-    overflow-x: auto;
 }
 
 .app-horizontal-scroll-proxy {
@@ -213,19 +210,15 @@
     display: none;
 }
 
-.data-protection-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
+/* width:100% und border-collapse:collapse kommen aus .flz-table (js/shared/components.js). */
 .data-protection-table caption {
     padding: 5px 6px;
     font-weight: 600;
     text-align: start;
 }
 
-.data-protection-table th,
-.data-protection-table td {
+.flz-table.data-protection-table th,
+.flz-table.data-protection-table td {
     padding: 5px 6px;
     border-bottom: 1px solid var(--color-border);
     text-align: start;

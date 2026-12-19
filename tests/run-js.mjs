@@ -68,8 +68,10 @@ const bundleOverlay = readFileSync(new URL('../js/shared/overlay.js', import.met
 for (const contract of ['class="flz-shared-warn-trigger"', "'shared/overlay'"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
 if (!bundleOverlay.includes('.flz-shared-warn-trigger') || !bundleOverlay.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.');
 const indexScriptLine = template.split('\n').find((line) => line.includes("script('flz_data_protection'")) || '';
-if (!indexScriptLine.includes("'shared/app-shell'")) throw new Error('templates/index.php: shared/app-shell (Browser-Bundle 0.5.0) wird nicht app-lokal geladen.');
-if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.5.0) wird nicht app-lokal geladen.');
+if (!indexScriptLine.includes("'shared/app-shell'")) throw new Error('templates/index.php: shared/app-shell (Browser-Bundle 0.6.0) wird nicht app-lokal geladen.');
+if (!indexScriptLine.includes("'shared/components'")) throw new Error('templates/index.php: shared/components (Browser-Bundle 0.6.0) wird nicht app-lokal geladen.');
+if (indexScriptLine.indexOf("'shared/components'") < indexScriptLine.indexOf("'shared/app-shell'")) throw new Error('templates/index.php: shared/components wird nicht nach shared/app-shell geladen.');
+if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.6.0) wird nicht app-lokal geladen.');
 if (indexScriptLine.indexOf("'shared/tabs'") > indexScriptLine.indexOf("'main'")) throw new Error('templates/index.php: shared/tabs wird nicht vor dem Konsumenten main.js geladen.');
 if (!template.includes('<main id="data-protection-app" class="flz-app-shell"')) throw new Error('App-Root traegt die flz-app-shell-Klasse nicht.');
 if (!overlayHtml.includes('id="data-protection-full-access-form"')) throw new Error('App-lokale Adminfreigabe fehlt im gerenderten Partial.');

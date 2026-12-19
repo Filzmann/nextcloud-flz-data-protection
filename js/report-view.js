@@ -83,9 +83,9 @@
     };
 
     const entriesTable = (entries, columns) => {
-        const wrapper = element('div', null, 'data-protection-table-wrapper');
+        const wrapper = element('div', null, 'data-protection-table-wrapper flz-table-wrap');
         const table = document.createElement('table');
-        table.className = 'data-protection-table';
+        table.className = 'data-protection-table flz-table';
         const caption = element('caption', translate('flz_data_protection', '{label}: unterschiedliche gespeicherte Angaben', {label: entries[0]?.categoryLabel || 'Datensätze'}));
         const head = document.createElement('thead');
         const headRow = document.createElement('tr');
@@ -112,7 +112,7 @@
     };
 
     const categoryView = (entries, providerCommon) => {
-        const section = element('section', null, 'data-protection-entry');
+        const section = element('section', null, 'data-protection-entry flz-box');
         const label = entries[0]?.categoryLabel || translate('flz_data_protection', 'Datensätze');
         section.append(element('h3', `${label} (${entries.length})`));
 
@@ -141,7 +141,7 @@
     };
 
     const providerView = (appId, provider) => {
-        const article = element('article', null, 'data-protection-provider');
+        const article = element('article', null, 'data-protection-provider flz-box');
         article.append(element('h2', provider.displayName || appId));
         article.append(element('p', statusLabels[provider.status] || provider.status, 'data-protection-provider-status'));
 

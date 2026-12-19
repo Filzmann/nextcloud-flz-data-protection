@@ -45,7 +45,7 @@ vm.runInNewContext(source, { document, window, encodeURIComponent, Error, OC: { 
 domListeners.DOMContentLoaded();
 
 if (typeof window.OCA?.FlzDataProtection?.Shared?.ui?.Tabs !== 'function') {
-    throw new Error('shared.ui.Tabs (Browser-Bundle 0.5.0) ist nicht verfügbar.');
+    throw new Error('shared.ui.Tabs (Browser-Bundle 0.6.0) ist nicht verfügbar.');
 }
 if (reviewTab.dataset.flzSharedTabsBound !== '1' || settingsTab.dataset.flzSharedTabsBound !== '1') {
     throw new Error('Die Tablist wird nicht durch shared.ui.Tabs initialisiert.');
@@ -89,4 +89,4 @@ if (!settingsTab.focused || settingsTab.getAttribute('aria-selected') !== 'true'
     throw new Error('End aktiviert nicht den letzten Tab.');
 }
 
-console.log('Tab navigation UI smoke passed (shared.ui.Tabs, Browser-Paket 0.5.0).');
+console.log('Tab navigation UI smoke passed (shared.ui.Tabs, Browser-Paket 0.6.0).');

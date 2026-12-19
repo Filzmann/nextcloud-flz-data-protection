@@ -5,7 +5,7 @@
             <div class="data-protection-area-grid">
 
     <?php if (($_['canConfigurePermissionAssignments'] ?? false) || ($_['canConfigureReviewAssignments'] ?? false)): ?>
-        <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-permission-settings-heading">
+        <section class="data-protection-report data-protection-area-card flz-box" aria-labelledby="data-protection-permission-settings-heading">
             <h3 id="data-protection-permission-settings-heading">Datenschutz-Rechtematrix</h3>
             <p>Organigrammrollen und Rechte bleiben getrennt. Jede Zeile weist genau einem Recht die dafür vorgesehenen Rollen zu.</p>
             <form id="data-protection-permission-settings-form" data-manage-all="<?php p(($_['canConfigurePermissionAssignments'] ?? false) ? 'true' : 'false'); ?>">
@@ -29,7 +29,7 @@
     <?php endif; ?>
 
     <?php if ($_['canConfigureAdminHistoryRetention'] ?? false): ?>
-        <section id="data-protection-admin-history-retention" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-admin-history-retention-heading">
+        <section id="data-protection-admin-history-retention" class="data-protection-report data-protection-area-card flz-box" aria-labelledby="data-protection-admin-history-retention-heading">
             <h3 id="data-protection-admin-history-retention-heading">Aufbewahrungsprüfung der Adminfreigabehistorie</h3>
             <p>Standard sind sechs Monate ab tatsächlichem Ende. Diese Konfiguration erzeugt ausschließlich REVIEW-Kandidaten und löscht keine Daten.</p>
             <form id="data-protection-retention-policy-form">
@@ -43,7 +43,7 @@
     <?php endif; ?>
 
     <?php if ($_['canConfigureRetentionExecutionProfile'] ?? false): ?>
-        <section id="data-protection-retention-execution-profile" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-retention-execution-profile-heading">
+        <section id="data-protection-retention-execution-profile" class="data-protection-report data-protection-area-card flz-box" aria-labelledby="data-protection-retention-execution-profile-heading">
             <h3 id="data-protection-retention-execution-profile-heading">Optionale lokale Rechts- und Betriebsdokumentation</h3>
             <p>Diese optionale Dokumentation erfasst kundeneigene Rechts- und Betriebsangaben. Sie aktiviert oder blockiert keine automatische Löschung; die technische Aktivierung ist davon getrennt.</p>
             <p><strong>Unveränderliche Produktgrenze:</strong> keine Leistungs- oder Verhaltenskontrolle.</p>
@@ -92,7 +92,7 @@
     <?php endif; ?>
 
     <?php if ($_['canConfigureRiskScopeAuthorizations'] ?? false): ?>
-        <section id="data-protection-risk-scope-authorizations" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-risk-scope-authorizations-heading">
+        <section id="data-protection-risk-scope-authorizations" class="data-protection-report data-protection-area-card flz-box" aria-labelledby="data-protection-risk-scope-authorizations-heading">
             <h3 id="data-protection-risk-scope-authorizations-heading">Freigabe risikoreicher Funktionen</h3>
             <p>Normale Fachfunktionen bleiben unabhängig davon verfügbar. Diese Konfiguration schaltet ausschließlich die hier aufgeführte Risikofunktion kundenlokal frei. Ohne gültige Freigabe bleibt sie gesperrt.</p>
             <p><strong>Unveränderliche Produktgrenze:</strong> keine Leistungs- oder Verhaltenskontrolle.</p>

@@ -1,5 +1,5 @@
 <?php
-script('flz_data_protection', ['report-view', 'personal']);
+script('flz_data_protection', ['shared/components', 'report-view', 'personal']);
 style('flz_data_protection', 'style');
 ?>
 
@@ -11,7 +11,7 @@ style('flz_data_protection', 'style');
     </div>
 
     <?php if ($_['showCockpitLink'] ?? false): ?>
-    <section class="data-protection-report" aria-labelledby="data-protection-cockpit-link-heading">
+    <section class="data-protection-report flz-box" aria-labelledby="data-protection-cockpit-link-heading">
         <h3 id="data-protection-cockpit-link-heading"><?php p($l->t('Datenschutz-Cockpit')); ?></h3>
         <p><?php p($l->t('Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.')); ?></p>
         <p><a class="button" href="<?php p($_['cockpitUrl'] ?? '#'); ?>"><?php p($l->t('Zum Datenschutz-Cockpit')); ?></a></p>
