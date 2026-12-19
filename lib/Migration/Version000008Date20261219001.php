@@ -24,12 +24,14 @@ final class Version000008Date20261219001 extends SimpleMigrationStep {
         $table->addColumn('id', 'bigint', ['autoincrement' => true, 'notnull' => true]);
         $table->addColumn('revision', 'integer', ['notnull' => true]);
         $table->addColumn('result', 'string', ['length' => 16, 'notnull' => true]);
-        $table->addColumn('checks', 'string', ['length' => 4096, 'notnull' => true]);
-        $table->addColumn('blockers', 'string', ['length' => 2048, 'notnull' => true]);
+        // JSON-Spalten als Text: String ist auf 4.000 Zeichen begrenzt und
+        // JSON-Nutzlasten (checks/expired_candidates/held_candidates) liegen darüber.
+        $table->addColumn('checks', 'text', ['notnull' => true]);
+        $table->addColumn('blockers', 'text', ['notnull' => true]);
         $table->addColumn('activation_revision', 'integer', ['notnull' => true]);
-        $table->addColumn('expired_candidates', 'string', ['length' => 4096, 'notnull' => true]);
-        $table->addColumn('held_candidates', 'string', ['length' => 4096, 'notnull' => true]);
-        $table->addColumn('violations', 'string', ['length' => 2048, 'notnull' => true]);
+        $table->addColumn('expired_candidates', 'text', ['notnull' => true]);
+        $table->addColumn('held_candidates', 'text', ['notnull' => true]);
+        $table->addColumn('violations', 'text', ['notnull' => true]);
         $table->addColumn('evaluated_at', 'datetime_immutable', ['notnull' => true]);
         $table->addColumn('validated_by', 'string', ['length' => 64, 'notnull' => true]);
         $table->addColumn('created_at', 'datetime_immutable', ['notnull' => true]);
