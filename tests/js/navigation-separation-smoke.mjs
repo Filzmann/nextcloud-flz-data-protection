@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const appTemplate = readFileSync(`${root}/templates/index.php`, 'utf8');
+const composedTemplate = (rel) => {
+  const index = readFileSync(`${root}/${rel}`, 'utf8');
+  return index.replace(/require __DIR__ \. '(\/partials\/[^']+\.php)';/g, (_, p) => readFileSync(`${root}/templates${p}`, 'utf8'));
+};
+const appTemplate = composedTemplate('templates/index.php');
 const personalTemplate = readFileSync(`${root}/templates/personal.php`, 'utf8');
 const style = readFileSync(`${root}/css/style.css`, 'utf8');
 

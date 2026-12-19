@@ -8,7 +8,11 @@ const info = read('appinfo/info.xml');
 const routes = read('appinfo/routes.php');
 const pageController = read('lib/Controller/PageController.php');
 const selfServiceController = read('lib/Controller/SelfServiceController.php');
-const template = read('templates/index.php');
+const composedTemplate = (rel) => {
+  const index = readFileSync(`${root}/${rel}`, 'utf8');
+  return index.replace(/require __DIR__ \. '(\/partials\/[^']+\.php)';/g, (_, p) => readFileSync(`${root}/templates${p}`, 'utf8'));
+};
+const template = composedTemplate('templates/index.php');
 const personalTemplate = read('templates/personal.php');
 const style = read('css/style.css');
 const script = read('js/main.js');

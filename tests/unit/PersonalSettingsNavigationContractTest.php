@@ -7,7 +7,7 @@ $info = (string)file_get_contents($root . '/appinfo/info.xml');
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');
 $pageController = (string)file_get_contents($root . '/lib/Controller/PageController.php');
 $selfServiceController = (string)file_get_contents($root . '/lib/Controller/SelfServiceController.php');
-$appTemplate = (string)file_get_contents($root . '/templates/index.php');
+$appTemplate = (string)fldp_template_source($root);
 
 foreach ([
     'lib/Settings/Personal.php',

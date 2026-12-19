@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $technicalAdminTemplate = (string)file_get_contents($root . '/templates/admin.php');
-$template = (string)file_get_contents($root . '/templates/index.php');
+$template = (string)fldp_template_source($root);
 $script = (string)file_get_contents($root . '/js/admin-access.js');
 $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string)file_get_contents($root . '/js/shared/overlay.js') : '';
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');

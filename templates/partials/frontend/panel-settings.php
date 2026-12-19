@@ -1,0 +1,121 @@
+    <?php if ($showSettings): ?>
+        <section id="data-protection-settings-panel" class="data-protection-area" role="tabpanel" aria-labelledby="data-protection-settings-tab" <?php if ($defaultTab !== 'settings'): ?>hidden<?php endif; ?>>
+            <h2>Datenschutz-Einstellungen</h2>
+            <p>Diese Funktionen bleiben auf die jeweils serverseitig berechtigten Datenschutzrollen begrenzt.</p>
+            <div class="data-protection-area-grid">
+
+    <?php if (($_['canConfigurePermissionAssignments'] ?? false) || ($_['canConfigureReviewAssignments'] ?? false)): ?>
+        <section class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-permission-settings-heading">
+            <h3 id="data-protection-permission-settings-heading">Datenschutz-Rechtematrix</h3>
+            <p>Organigrammrollen und Rechte bleiben getrennt. Jede Zeile weist genau einem Recht die dafür vorgesehenen Rollen zu.</p>
+            <form id="data-protection-permission-settings-form" data-manage-all="<?php p(($_['canConfigurePermissionAssignments'] ?? false) ? 'true' : 'false'); ?>">
+                <?php foreach ($permissionDefinitions as $permission => $label): ?>
+                    <?php $mayEdit = ($_['canConfigurePermissionAssignments'] ?? false) || (($_['canConfigureReviewAssignments'] ?? false) && $permission === 'retention.review'); ?>
+                    <label>
+                        <?php p((string)$label); ?>
+                        <select data-permission="<?php p((string)$permission); ?>" multiple size="6" <?php if (!$mayEdit): ?>disabled<?php endif; ?>>
+                            <?php foreach ($groupOptions as $option): ?>
+                                <option value="<?php p((string)$option['groupId']); ?>" <?php if (in_array((string)$option['groupId'], $permissionAssignments[$permission] ?? [], true)): ?>selected<?php endif; ?> <?php if (!($option['exists'] ?? false)): ?>disabled<?php endif; ?>><?php p((string)$option['label']); ?> (<?php p((string)$option['kind']); ?>)<?php if (!($option['exists'] ?? false)): ?> – Gruppe fehlt in Nextcloud<?php endif; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endforeach; ?>
+                <p>Jedes Recht benötigt mindestens eine Rolle. Mehrfachauswahl mit Strg/Befehlstaste. Die technische Retention-Aktivierung bleibt davon unabhängig und ausschließlich nativer Nextcloud-Administration vorbehalten.</p>
+                <?php if (($organizationGroups['message'] ?? '') !== ''): ?><p role="alert"><?php p((string)$organizationGroups['message']); ?></p><?php endif; ?>
+                <button type="submit">Rechtezuordnungen speichern</button>
+            </form>
+            <p id="data-protection-admin-notice" role="status" aria-live="polite" hidden></p>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($_['canConfigureAdminHistoryRetention'] ?? false): ?>
+        <section id="data-protection-admin-history-retention" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-admin-history-retention-heading">
+            <h3 id="data-protection-admin-history-retention-heading">Aufbewahrungsprüfung der Adminfreigabehistorie</h3>
+            <p>Standard sind sechs Monate ab tatsächlichem Ende. Diese Konfiguration erzeugt ausschließlich REVIEW-Kandidaten und löscht keine Daten.</p>
+            <form id="data-protection-retention-policy-form">
+                <label>Kalenderfrist <input name="durationPeriod" value="P6M" pattern="P[1-9][0-9]*[YMD]" required></label>
+                <input name="expectedRevision" type="hidden" value="0">
+                <button type="submit">Frist als neue Version speichern</button>
+                <button type="button" data-retention-review>Jährliche Prüfung protokollieren</button>
+            </form>
+            <p id="data-protection-retention-policy-status" role="status" aria-live="polite"></p>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($_['canConfigureRetentionExecutionProfile'] ?? false): ?>
+        <section id="data-protection-retention-execution-profile" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-retention-execution-profile-heading">
+            <h3 id="data-protection-retention-execution-profile-heading">Optionale lokale Rechts- und Betriebsdokumentation</h3>
+            <p>Diese optionale Dokumentation erfasst kundeneigene Rechts- und Betriebsangaben. Sie aktiviert oder blockiert keine automatische Löschung; die technische Aktivierung ist davon getrennt.</p>
+            <p><strong>Unveränderliche Produktgrenze:</strong> keine Leistungs- oder Verhaltenskontrolle.</p>
+            <?php if ($_['retentionExecutionProfileSetupRequired'] ?? false): ?>
+                <p id="data-protection-retention-execution-profile-setup-required" class="data-protection-warning"><strong>Noch nicht eingerichtet:</strong> Es ist keine optionale lokale Profilrevision gespeichert. Dies blockiert die getrennte technische Löschaktivierung nicht.</p>
+            <?php endif; ?>
+            <form id="data-protection-retention-execution-profile-form">
+                <fieldset>
+                    <legend>Rechtsprofil</legend>
+                    <label>Geschlossenes Profil
+                        <select name="profileId" required>
+                            <option value="employment_collective_agreement_de">Deutsche Kollektivvereinbarung</option>
+                            <option value="legitimate_interest_it_security_de">Berechtigtes Interesse IT-Sicherheit</option>
+                        </select>
+                    </label>
+                    <label>Profilrevision <input name="profileRevision" required maxlength="64"></label>
+                    <label>Rechts-/Evidenzreferenz <input name="legalEvidenceReference" required maxlength="255"></label>
+                    <label>Geltungsbereich <input name="scopeReference" required maxlength="255"></label>
+                    <label>Kontenkategorien <input name="accountCategories" required maxlength="255"></label>
+                    <label>Zweckreferenz <input name="purposeReference" required maxlength="255"></label>
+                    <label>Erforderlichkeitsnachweis <input name="necessityAssessmentReference" maxlength="255"></label>
+                    <label>Auswirkungs-/Gegeninteressennachweis <input name="impactAssessmentReference" maxlength="255"></label>
+                    <label>Schutzmaßnahmen <input name="safeguardsReference" required maxlength="255"></label>
+                    <label><input type="checkbox" name="allAccountsEmployeesConfirmed"> Alle erfassten Konten sind Beschäftigtenkonten im Geltungsbereich</label>
+                    <label>Wirksam ab <input type="datetime-local" name="effectiveAt" required></label>
+                    <label>Nächste Rechtsprofilprüfung <input type="datetime-local" name="legalReviewDueAt" required></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Backup- und Restore-Nachweis</legend>
+                    <label>Reguläre Aufbewahrungstage <input type="number" name="backupRegularDays" min="1" max="365" required></label>
+                    <label>Technischer Puffer in Tagen <input type="number" name="backupBufferDays" min="0" max="5" required></label>
+                    <label>Verantwortliche Betriebsstelle <input name="backupResponsibleParty" required maxlength="255"></label>
+                    <label>Backup-System/Scope <input name="backupScope" required maxlength="255"></label>
+                    <label>Backup-Evidenzreferenz <input name="backupEvidenceReference" required maxlength="255"></label>
+                    <label>Backup-Nachweiszeitpunkt <input type="datetime-local" name="backupEvidenceAt" required></label>
+                    <label>Nächste Backupprüfung <input type="datetime-local" name="backupReviewDueAt" required></label>
+                    <label>Restore-Testreferenz <input name="restoreTestReference" required maxlength="255"></label>
+                    <label>Restore-Testzeitpunkt <input type="datetime-local" name="restoreTestedAt" required></label>
+                    <label><input type="checkbox" name="dpoConfirmed" required> Vollständigkeit und Nachweise durch eine berechtigte Datenschutzrolle bestätigt</label>
+                </fieldset>
+                <input type="hidden" name="expectedRevision" value="0">
+                <button type="submit">Als neue, appseitig unveränderliche Profilrevision speichern</button>
+            </form>
+            <p id="data-protection-retention-execution-profile-status" role="status" aria-live="polite"><?php if ($_['retentionExecutionProfileSetupRequired'] ?? false): ?>Optionale lokale Dokumentation noch nicht eingerichtet.<?php endif; ?></p>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($_['canConfigureRiskScopeAuthorizations'] ?? false): ?>
+        <section id="data-protection-risk-scope-authorizations" class="data-protection-report data-protection-area-card" aria-labelledby="data-protection-risk-scope-authorizations-heading">
+            <h3 id="data-protection-risk-scope-authorizations-heading">Freigabe risikoreicher Funktionen</h3>
+            <p>Normale Fachfunktionen bleiben unabhängig davon verfügbar. Diese Konfiguration schaltet ausschließlich die hier aufgeführte Risikofunktion kundenlokal frei. Ohne gültige Freigabe bleibt sie gesperrt.</p>
+            <p><strong>Unveränderliche Produktgrenze:</strong> keine Leistungs- oder Verhaltenskontrolle.</p>
+            <form id="data-protection-risk-scope-authorization-form">
+                <label>Risikofunktion
+                    <select name="scopeId" required>
+                        <option value="flzrooms.secretariat_foreign_booking_intervention">Raumplaner: begründete Eingriffe des Sekretariats in fremde Buchungen</option>
+                    </select>
+                </label>
+                <label><input type="checkbox" name="enabled"> Freigabe aktivieren</label>
+                <label>Policy-Revision <input name="policyRevision" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._:/-]*"></label>
+                <label>Rechts-/Evidenzreferenz <input name="authorizationReference" required maxlength="255" pattern="[A-Za-z0-9][A-Za-z0-9._:/-]*"></label>
+                <label>Wirksam ab <input type="datetime-local" name="effectiveAt" required></label>
+                <label>Gültig bis <input type="datetime-local" name="expiresAt" required></label>
+                <label><input type="checkbox" name="dpoConfirmed" required> Vollständigkeit und Freigabe durch eine berechtigte Datenschutzrolle bestätigt</label>
+                <input type="hidden" name="expectedRevision" value="0">
+                <button type="submit">Als neue, appseitig unveränderliche Freigaberevision speichern</button>
+            </form>
+            <p id="data-protection-risk-scope-authorization-status" role="status" aria-live="polite">Risikofunktionsstatus wird geladen.</p>
+        </section>
+    <?php endif; ?>
+
+            </div>
+        </section>
+    <?php endif; ?>
+
