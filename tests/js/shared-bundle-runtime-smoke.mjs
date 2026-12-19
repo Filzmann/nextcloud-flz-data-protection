@@ -6,8 +6,11 @@ import { fileURLToPath } from 'node:url';
 const rootPath = fileURLToPath(new URL('../..', import.meta.url));
 const bundlePath = `${rootPath}/js/shared`;
 
-// Bundle-Vertrag: app-lokales Kategorie-A-Browser-Bundle, Paket 0.4.0, feste Dateiliste.
+// Bundle-Vertrag: app-lokales Kategorie-A-Browser-Bundle, feste Dateiliste.
+// Kanonische Quelle fuer Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
 const lock = JSON.parse(readFileSync(`${bundlePath}/flz-shared.lock.json`, 'utf8'));
+const vendorLock = JSON.parse(readFileSync(`${rootPath}/vendor/flz-shared/flz-shared.lock.json`, 'utf8'));
+const browserLock = vendorLock.packages.browser;
 assert.equal(lock.schema, 1);
 assert.equal(lock.component, 'browser');
 assert.equal(lock.app_id, 'flz_data_protection');
@@ -15,12 +18,14 @@ assert.equal(lock.app_namespace, 'FlzDataProtection');
 assert.equal(lock.browser_global, 'window.OCA.FlzDataProtection.Shared');
 assert.deepEqual(Object.keys(lock.packages), ['browser']);
 assert.equal(lock.packages.browser.name, '@filzmann/shared-browser');
-assert.equal(lock.packages.browser.version, '0.4.0');
+assert.equal(lock.packages.browser.name, browserLock.name);
+assert.equal(lock.packages.browser.version, browserLock.version);
 assert.match(lock.packages.browser.sha256, /^[a-f0-9]{64}$/);
+assert.equal(lock.packages.browser.sha256, browserLock.sha256);
 assert.deepEqual(
     readdirSync(bundlePath).sort(),
     ['LICENSE', 'api-client.js', 'flz-shared.lock.json', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js'],
-    'Die Dateiliste des Browser-Bundles weicht vom Paket 0.4.0 ab.',
+    'Die Dateiliste des Browser-Bundles weicht vom gebündelten Vendor-Lock ab.',
 );
 
 const context = {
@@ -101,4 +106,4 @@ shared.ui.injectOverlayStyles();
 assert.strictEqual(context.document.head.children.length, 1, 'Overlay-Styles werden genau einmal injiziert.');
 assert.strictEqual(context.document.head.children[0].id, 'flz-shared-overlay-styles');
 
-console.log('Data Protection shared bundle runtime smoke passed (Browser-Paket 0.4.0 inkl. tabs.js).');
+console.log(`Data Protection shared bundle runtime smoke passed (Browser-Paket ${browserLock.version} inkl. tabs.js).`);

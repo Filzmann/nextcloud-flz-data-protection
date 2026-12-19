@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -13,6 +14,9 @@ const composedTemplate = (rel) => {
   return index.replace(/require __DIR__ \. '(\/partials\/[^']+\.php)';/g, (_, p) => readFileSync(`${root}/templates${p}`, 'utf8'));
 };
 const template = composedTemplate('templates/index.php');
+// Das Admin-Access-Overlay wird als shared UI-Element (flz_shared) serverseitig gerendert;
+// die Overlay-internen Marker werden am gerenderten Partial geprueft.
+const overlayHtml = execFileSync('php', ['-r', 'require $argv[1] . "/vendor/flz-shared/php/vendor/autoload.php"; $_["showMissingAdminGrant"] = true; $_["canManageAdminAccess"] = true; $_["canReadAdminAccessHistory"] = true; ob_start(); require $argv[1] . "/templates/partials/frontend/admin-access-overlay.php"; echo ob_get_clean();', root], { encoding: 'utf8' });
 const personalTemplate = read('templates/personal.php');
 const style = read('css/style.css');
 const script = read('js/main.js');
@@ -57,16 +61,17 @@ if (adminTemplate.includes('id="data-protection-full-access-form"')) throw new E
 if (!template.includes("$_['canManageAdminAccess']")) throw new Error('DPO-geschützte Freigabesteuerung fehlt.');
 if (!template.includes("$_['showMissingAdminGrant']")) throw new Error('Sichere Eintrittsmeldung für Admins ohne Freigabe fehlt.');
 if (!template.includes("$_['showAdminAccessLink']")) throw new Error('Rollenabhängiger Direktlink fehlt.');
-for (const contract of ['id="data-protection-admin-access-overlay"', 'role="dialog"', 'aria-modal="true"', 'id="data-protection-admin-grant-warning"', 'aria-haspopup="dialog"', 'aria-controls="data-protection-admin-access-overlay"', 'ausdrücklich berechtigte Datenschutzrollen']) if (!template.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt: ${contract}`);
-if (template.includes('<details class="data-protection-admin-grant-warning"') || template.includes('href="#data-protection-full-access"')) throw new Error('Warn-Icon/Verweis ist noch als details-Element bzw. Anchor umgesetzt.');
+for (const contract of ['id="data-protection-admin-access-overlay"', 'class="flz-shared-overlay"', 'role="dialog"', 'aria-modal="true"', 'ausdrücklich berechtigte Datenschutzrollen']) if (!overlayHtml.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt im gerenderten Partial: ${contract}`);
+for (const contract of ['id="data-protection-admin-grant-warning"', 'aria-haspopup="dialog"', 'aria-controls="data-protection-admin-access-overlay"']) if (!template.includes(contract)) throw new Error(`Warn-Trigger fehlt in der Vorlage: ${contract}`);
+if (template.includes('<details class="data-protection-admin-grant-warning"') || template.includes('href="#data-protection-full-access"') || overlayHtml.includes('href="#data-protection-full-access"')) throw new Error('Warn-Icon/Verweis ist noch als details-Element bzw. Anchor umgesetzt.');
 const bundleOverlay = readFileSync(new URL('../js/shared/overlay.js', import.meta.url), 'utf8');
-for (const contract of ['class="flz-shared-warn-trigger"', 'class="flz-shared-overlay"', "'shared/overlay'"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
+for (const contract of ['class="flz-shared-warn-trigger"', "'shared/overlay'"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
 if (!bundleOverlay.includes('.flz-shared-warn-trigger') || !bundleOverlay.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.');
 const indexScriptLine = template.split('\n').find((line) => line.includes("script('flz_data_protection'")) || '';
 if (!indexScriptLine.includes("'shared/tabs'")) throw new Error('templates/index.php: shared/tabs (Browser-Bundle 0.4.0) wird nicht app-lokal geladen.');
 if (indexScriptLine.indexOf("'shared/tabs'") > indexScriptLine.indexOf("'main'")) throw new Error('templates/index.php: shared/tabs wird nicht vor dem Konsumenten main.js geladen.');
-if (!template.includes('id="data-protection-full-access-form"')) throw new Error('App-lokale Adminfreigabe fehlt.');
-if (!template.includes('value="1440"')) throw new Error('Die maximale Dauer von 24 Stunden fehlt.');
+if (!overlayHtml.includes('id="data-protection-full-access-form"')) throw new Error('App-lokale Adminfreigabe fehlt im gerenderten Partial.');
+if (!overlayHtml.includes('value="1440"')) throw new Error('Die maximale Dauer von 24 Stunden fehlt im gerenderten Partial.');
 if (adminTemplate.includes('name="allow_nextcloud_admin_review"')) throw new Error('Der alte unbefristete Adminzugriff ist noch konfigurierbar.');
 if (!routes.includes("'url' => '/api/v1/admin/full-access'")) throw new Error('Adminfreigabe-API fehlt.');
 if (!adminAccessScript.includes('data-protection-full-access-history')) throw new Error('Freigabehistorie wird nicht dargestellt.');
