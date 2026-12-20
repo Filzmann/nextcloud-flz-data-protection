@@ -11,6 +11,7 @@ use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionProvider;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionProviderDescriptor;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionRequest;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionResult;
+use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\Service\RetentionExecutionCoordinator;
 use OCA\FlzDataProtection\Service\RetentionExecutionProfileStatus;
 use OCP\EventDispatcher\Event;
@@ -60,7 +61,12 @@ $profile = new class implements RetentionExecutionProfileStatus {
     public array $status = ['executionAvailable'=>false,'configuration'=>null];
     public function status(): array { return $this->status; }
 };
-$coordinator = new RetentionExecutionCoordinator($events, $profile, $logger);
+$noHolds = new class implements RetentionHoldRepositoryInterface {
+    public function activeFor(string $policyId, string $recordReference): ?array { return null; }
+    public function place(string $policyId, string $recordReference, string $reasonCode, string $evidenceReference, string $placedBy, DateTimeImmutable $placedAt, DateTimeImmutable $reviewDueAt): int { return 1; }
+    public function releaseActive(string $policyId, string $recordReference, string $releasedBy, DateTimeImmutable $releasedAt): bool { return false; }
+};
+$coordinator = new RetentionExecutionCoordinator($events, $profile, $noHolds, $logger);
 $disabled = $coordinator->run('2026-09-29T10:00:00+00:00');
 if ($disabled['status'] !== 'blocked' || $provider->plans !== 0 || $provider->executions !== 0) {
     throw new RuntimeException('Ohne explizit gültiges Ausführungsprofil darf kein Provider aufgerufen werden.');
@@ -124,7 +130,7 @@ $registrationFailureEvents = new class($provider) implements IEventDispatcher {
 };
 $plansBeforeRegistrationFailure = $provider->plans;
 $executionsBeforeRegistrationFailure = $provider->executions;
-$registrationFailed = (new RetentionExecutionCoordinator($registrationFailureEvents, $profile, $logger))->run('2026-09-29T10:00:00+00:00');
+$registrationFailed = (new RetentionExecutionCoordinator($registrationFailureEvents, $profile, $noHolds, $logger))->run('2026-09-29T10:00:00+00:00');
 if (($registrationFailed['status'] ?? null) !== 'failed'
     || ($registrationFailed['diagnosticCode'] ?? null) !== 'provider_execution_failed'
     || ($registrationFailed['providers']['broken_app']['status'] ?? null) !== 'failed'
@@ -139,7 +145,7 @@ $failingEvents = new class implements IEventDispatcher {
         throw new RuntimeException('sensitive provider detail');
     }
 };
-$failed = (new RetentionExecutionCoordinator($failingEvents, $profile, $logger))->run('2026-09-29T10:00:00+00:00');
+$failed = (new RetentionExecutionCoordinator($failingEvents, $profile, $noHolds, $logger))->run('2026-09-29T10:00:00+00:00');
 if ($failed !== ['status'=>'failed', 'diagnosticCode'=>'provider_discovery_failed', 'providers'=>[]]) {
     throw new RuntimeException('Provider-Discovery-Fehler wird nicht stabil und datensparsam gemeldet.');
 }

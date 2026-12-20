@@ -15,6 +15,8 @@ return [
         ['name' => 'retention_execution_profile#save', 'url' => '/api/v1/retention-execution-profile', 'verb' => 'PUT'],
         ['name' => 'retention_execution_activation#show', 'url' => '/api/v2/retention-execution-activation', 'verb' => 'GET'],
         ['name' => 'retention_execution_activation#save', 'url' => '/api/v2/retention-execution-activation', 'verb' => 'PUT'],
+        ['name' => 'retention_restore_revalidation#show', 'url' => '/api/v2/retention-restore-revalidation', 'verb' => 'GET'],
+        ['name' => 'retention_restore_revalidation#revalidate', 'url' => '/api/v2/retention-restore-revalidation', 'verb' => 'POST'],
         ['name' => 'risk_scope_authorization#show', 'url' => '/api/v1/risk-scope-authorizations', 'verb' => 'GET'],
         ['name' => 'risk_scope_authorization#save', 'url' => '/api/v1/risk-scope-authorizations', 'verb' => 'PUT'],
         ['name' => 'temporary_admin_access#status', 'url' => '/api/v1/admin/full-access', 'verb' => 'GET'],

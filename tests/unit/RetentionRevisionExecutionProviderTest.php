@@ -251,4 +251,99 @@ try {
     // erwartet
 }
 
+// Provider-Contract-Kit (V2) gegen den echten Provider mit frischen synthetischen Daten:
+// Registrierungsvertrag, Hold-Konsistenz, Batch-Bindung, atomares Löschen,
+// Wiederholbarkeit (stale statt Doppellöschung) und Token-Manipulationsschutz.
+$kitActivationRepo = new class($makeRows([1 => '2024-01-01T00:00:00+00:00', 2 => '2024-06-01T00:00:00+00:00', 3 => '2026-01-01T00:00:00+00:00'])) implements RetentionExecutionActivationRepositoryInterface {
+    public function __construct(public array $rows) {}
+    public function latest(): ?array { return $this->rows === [] ? null : $this->rows[max(array_keys($this->rows))]; }
+    public function history(): array { ksort($this->rows); return array_values($this->rows); }
+    public function historyForUid(string $uid, int $limit, int $offset, DateTimeImmutable $asOf): array { return []; }
+    public function appendIfCurrent(array $configuration, int $expectedRevision): array { return $configuration; }
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array
+    {
+        $rows = $this->history();
+        $out = [];
+        $count = count($rows);
+        for ($i = 0; $i < $count - 1; $i++) {
+            if ($rows[$i + 1]['createdAt'] <= $cutoff) {
+                $row = $rows[$i];
+                $row['supersededAt'] = $rows[$i + 1]['createdAt'];
+                $out[] = $row;
+            }
+        }
+        return array_slice($out, $offset, $limit);
+    }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable
+    {
+        $rows = $this->history();
+        foreach ($rows as $i => $row) {
+            if ((int)$row['revision'] === $revision) return $i + 1 < count($rows) ? $rows[$i + 1]['createdAt'] : null;
+        }
+        return null;
+    }
+    public function findRevisionForUpdate(int $revision): ?array { return $this->rows[$revision] ?? null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool
+    {
+        if (!isset($this->rows[$revision]) || $revision >= $maxRevision) return false;
+        unset($this->rows[$revision]);
+        return true;
+    }
+};
+$kitProfileRepo = new class($makeRows([1 => '2024-02-01T00:00:00+00:00', 2 => '2026-02-01T00:00:00+00:00'])) implements RetentionExecutionProfileRepositoryInterface {
+    public function __construct(public array $rows) {}
+    public function latest(): ?array { return $this->rows === [] ? null : $this->rows[max(array_keys($this->rows))]; }
+    public function history(): array { ksort($this->rows); return array_values($this->rows); }
+    public function historyForUid(string $uid, int $limit, int $offset, DateTimeImmutable $asOf): array { return []; }
+    public function append(array $configuration): array { return $configuration; }
+    public function supersededBefore(DateTimeImmutable $cutoff, int $limit, int $offset): array
+    {
+        $rows = $this->history();
+        $out = [];
+        $count = count($rows);
+        for ($i = 0; $i < $count - 1; $i++) {
+            if ($rows[$i + 1]['createdAt'] <= $cutoff) {
+                $row = $rows[$i];
+                $row['supersededAt'] = $rows[$i + 1]['createdAt'];
+                $out[] = $row;
+            }
+        }
+        return array_slice($out, $offset, $limit);
+    }
+    public function supersededAtOf(int $revision): ?DateTimeImmutable
+    {
+        $rows = $this->history();
+        foreach ($rows as $i => $row) {
+            if ((int)$row['revision'] === $revision) return $i + 1 < count($rows) ? $rows[$i + 1]['createdAt'] : null;
+        }
+        return null;
+    }
+    public function findRevisionForUpdate(int $revision): ?array { return $this->rows[$revision] ?? null; }
+    public function deleteIfSuperseded(int $revision, int $maxRevision): bool
+    {
+        if (!isset($this->rows[$revision]) || $revision >= $maxRevision) return false;
+        unset($this->rows[$revision]);
+        return true;
+    }
+};
+$kitHolds = new class implements RetentionHoldRepositoryInterface {
+    public array $held = [];
+    public function activeFor(string $policyId, string $recordReference): ?array
+    {
+        return isset($this->held[$policyId . ':' . $recordReference]) ? ['id' => 1] : null;
+    }
+    public function place(string $policyId, string $recordReference, string $reasonCode, string $evidenceReference, string $placedBy, DateTimeImmutable $placedAt, DateTimeImmutable $reviewDueAt): int { return 1; }
+    public function releaseActive(string $policyId, string $recordReference, string $releasedBy, DateTimeImmutable $releasedAt): bool { return true; }
+};
+$kitProvider = new RetentionRevisionHistoryExecutionProvider($kitActivationRepo, $kitProfileRepo, $kitHolds, $db);
+$kitResult = \OCA\FlzDataProtection\PublicApi\V2\Testing\RetentionExecutionProviderContractTestKit::verify($kitProvider, $kitHolds, '2028-09-01T10:00:00+00:00');
+if ($kitResult['appId'] !== 'flz_data_protection'
+    || $kitResult['policyIds'] !== [RetentionRevisionHistoryExecutionProvider::ACTIVATION_POLICY_ID, RetentionRevisionHistoryExecutionProvider::PROFILE_POLICY_ID]
+    || $kitResult['deleted'] !== ['activation-revision:1', 'activation-revision:2', 'profile-revision:1']) {
+    throw new RuntimeException('Der echte V2-Provider besteht das Contract-Kit nicht: ' . json_encode($kitResult));
+}
+if (isset($kitActivationRepo->rows[3]) === false || isset($kitProfileRepo->rows[2]) === false) {
+    throw new RuntimeException('Das Contract-Kit darf aktive neueste Revisionen niemals löschen.');
+}
+
 echo "Data Protection revision-history execution provider tests passed.\n";

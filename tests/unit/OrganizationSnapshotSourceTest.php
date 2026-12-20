@@ -108,11 +108,11 @@ if ($modernNativeSource->snapshot() !== null || Server::$queries !== $queriesBef
 }
 $modernSourceApps->fail = false;
 
-$sourceApps->enabled = ['localbase'];
+$sourceApps->enabled = ['other_app'];
 $queriesBeforeMissing = Server::$queries;
 if ($nativeSource->snapshot() !== null || Server::$queries !== $queriesBeforeMissing)
 {
-    throw new RuntimeException('Ein fehlender Organisationsprovider wird über LocalBase oder einen geladenen Service ersetzt.');
+    throw new RuntimeException('Ein fehlender Organisationsprovider wird über eine fremde App oder einen geladenen Service ersetzt.');
 }
 $sourceApps->fail = true;
 if ($nativeSource->snapshot() !== null || Server::$queries !== $queriesBeforeMissing)

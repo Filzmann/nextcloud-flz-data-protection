@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzDataProtection\Service;
 
 use DateTimeImmutable;
+use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V2\RegisterRetentionExecutionProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionBatch;
 use OCA\FlzDataProtection\PublicApi\V2\RetentionExecutionRequest;
@@ -13,9 +14,13 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 final class RetentionExecutionCoordinator {
+    /** Technischer, nicht lokalisierter Diagnose-Code des Hold-Gates. */
+    private const HOLD_GATE_FAILED = 'hold_gate_failed';
+
     public function __construct(
         private IEventDispatcher $events,
         private RetentionExecutionProfileStatus $profile,
+        private RetentionHoldRepositoryInterface $holds,
         private LoggerInterface $logger,
     ) {
     }
@@ -106,11 +111,49 @@ final class RetentionExecutionCoordinator {
                     $descriptor = $snapshot['descriptor'];
                     $request = new RetentionExecutionRequest($policy->policyId(), $policy->version(), $at, min(100, $descriptor->maxBatchSize()));
                     $page = $provider->plan($request);
-                    $result = $provider->execute(new RetentionExecutionBatch($request, $page->candidates()));
+                    // Zentrale Hold-Auswertung (ADR 0002: die Koordination liegt in dieser App):
+                    // Jeder Kandidat wird vor jeder destruktiven Aktion gegen activeFor gesperrt;
+                    // ein Hold-Repository-Fehler sperrt den gesamten Provider-Lauf fail-closed.
+                    $executable = [];
+                    $heldReferences = $page->heldReferences();
+                    $holdGateFailed = false;
+                    foreach ($page->candidates() as $candidate) {
+                        try {
+                            $hold = $this->holds->activeFor($request->policyId(), $candidate->reference());
+                        } catch (Throwable $holdError) {
+                            $holdGateFailed = true;
+                            $this->logger->error('Hold-Prüfung vor der Retention-Ausführung fehlgeschlagen.', [
+                                'stage' => 'hold_gate',
+                                'provider_app_id' => $appId,
+                                'policy_id' => $policy->policyId(),
+                                'error_type' => get_debug_type($holdError),
+                            ]);
+                            break;
+                        }
+                        if ($hold !== null) {
+                            $heldReferences[] = $candidate->reference();
+                            continue;
+                        }
+                        $executable[] = $candidate;
+                    }
+                    if ($holdGateFailed) {
+                        throw new RuntimeException(self::HOLD_GATE_FAILED);
+                    }
+                    if ($executable === []) {
+                        $reports[$appId]['policies'][$policy->policyId()] = [
+                            'deleted'=>0,
+                            'held'=>count(array_unique($heldReferences)),
+                            'stale'=>0,
+                            'failed'=>0,
+                            'warnings'=>$page->warnings(),
+                        ];
+                        continue;
+                    }
+                    $result = $provider->execute(new RetentionExecutionBatch($request, $executable));
                     $failedReferences = count($result->failedReferences());
                     $reports[$appId]['policies'][$policy->policyId()] = [
                         'deleted'=>count($result->deletedReferences()),
-                        'held'=>count(array_unique([...$page->heldReferences(), ...$result->heldReferences()])),
+                        'held'=>count(array_unique([...$heldReferences, ...$result->heldReferences()])),
                         'stale'=>count($result->staleReferences()),
                         'failed'=>$failedReferences,
                         'warnings'=>$page->warnings(),

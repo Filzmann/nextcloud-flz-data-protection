@@ -9,7 +9,7 @@
     };
     const providerArticle = (appId, provider, onContinue) => {
         const article = element('article');
-        article.className = 'data-protection-provider';
+        article.className = 'data-protection-provider flz-box';
         article.dataset.providerAppId = appId;
         article.append(element('h3', provider.displayName || appId));
         const status = element('p', provider.status === 'complete' ? translate('flz_data_protection', 'Vorschau vollständig') : translate('flz_data_protection', 'Vorschau nicht vollständig'));

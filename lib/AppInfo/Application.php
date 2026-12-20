@@ -16,6 +16,8 @@ use OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepository;
 use OCA\FlzDataProtection\Db\RiskScopeAuthorizationRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionHoldRepository;
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
+use OCA\FlzDataProtection\Db\RetentionRestoreRevalidationRepository;
+use OCA\FlzDataProtection\Db\RetentionRestoreRevalidationRepositoryInterface;
 use OCA\FlzDataProtection\Listener\ScopeAuthorizationQueryListener;
 use OCA\FlzDataProtection\Listener\StandaloneNavigationListener;
 use OCA\FlzDataProtection\Permission\DataProtectionPermissionProviderListener;
@@ -94,6 +96,7 @@ final class Application extends App implements IBootstrap {
         $context->registerServiceAlias(RetentionExecutionProfileStatus::class, RetentionExecutionActivationService::class);
         $context->registerServiceAlias(RiskScopeAuthorizationRepositoryInterface::class, RiskScopeAuthorizationRepository::class);
         $context->registerServiceAlias(RetentionHoldRepositoryInterface::class, RetentionHoldRepository::class);
+        $context->registerServiceAlias(RetentionRestoreRevalidationRepositoryInterface::class, RetentionRestoreRevalidationRepository::class);
         // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
         // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
         // wird ausschliesslich ueber den nativen CapabilitiesManager gelesen.

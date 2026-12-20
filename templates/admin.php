@@ -1,11 +1,11 @@
 <?php
-script('flz_data_protection', 'retention-execution-activation');
+script('flz_data_protection', ['shared/components', 'retention-execution-activation']);
 style('flz_data_protection', 'style');
 ?>
 <section id="data-protection-admin" class="data-protection-admin" aria-labelledby="data-protection-admin-heading">
     <h2 id="data-protection-admin-heading"><?php p($l->t('Technischer Betrieb')); ?></h2>
     <p class="data-protection-warning"><?php p($l->t('Native Nextcloud-Administration erteilt kein automatisches fachliches Leserecht. Dieser Bereich steuert ausschließlich die technische Retention-Ausführung.')); ?></p>
-    <section id="data-protection-retention-execution-activation" class="data-protection-report" aria-labelledby="data-protection-retention-execution-activation-heading">
+    <section id="data-protection-retention-execution-activation" class="data-protection-report flz-box" aria-labelledby="data-protection-retention-execution-activation-heading">
         <h3 id="data-protection-retention-execution-activation-heading"><?php p($l->t('Automatische Löschung technisch aktivieren')); ?></h3>
         <p><?php p($l->t('Standardmäßig ist die Ausführung deaktiviert. Die fachliche Datenschutzsteuerung und die Rechtematrix befinden sich im geschützten Einstellungstab der App.')); ?></p>
         <p><?php p($l->t('Technische Schutzgrenzen bleiben zwingend: Holds, unveränderte Policyversion, atomare Löschung sowie aktueller Backup- und Restore-Status.')); ?></p>

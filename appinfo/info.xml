@@ -16,7 +16,7 @@ Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</descrip
 Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
 
 Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</description>
-    <version>0.1.5</version>
+    <version>0.1.6</version>
     <licence>agpl</licence>
     <author>Simon Filzmann</author>
     <website>https://github.com/Filzmann/flz-full-suite</website>
