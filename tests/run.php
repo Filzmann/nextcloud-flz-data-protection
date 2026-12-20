@@ -27,7 +27,7 @@ foreach ($sourceFiles as $sourceFile) {
     }
 }
 
-$tests = glob(__DIR__ . '/unit/*Test.php') ?: [];
+$tests = array_merge(glob(__DIR__ . '/unit/*Test.php') ?: [], glob(__DIR__ . '/Contract/*Test.php') ?: []);
 sort($tests);
 
 foreach ($tests as $test) {
