@@ -8,7 +8,7 @@
         "php": {
             "name": "filzmann/shared-runtime",
             "version": "0.9.3",
-            "sha256": "15103c0879dfab918d6bbd37ddf78fc2af488e7360bff3277a2323ea47cf8a38"
+            "sha256": "e6c711a73f049d5cc34020fa53b9dd32cf70aaa8fb45af6385709a19399b79fd"
         },
         "browser": {
             "name": "@filzmann/shared-browser",

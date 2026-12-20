@@ -22,5 +22,7 @@ return [
         ['name' => 'temporary_admin_access#status', 'url' => '/api/v1/admin/full-access', 'verb' => 'GET'],
         ['name' => 'temporary_admin_access#activate', 'url' => '/api/v1/admin/full-access', 'verb' => 'POST'],
         ['name' => 'temporary_admin_access#revoke', 'url' => '/api/v1/admin/full-access/{targetUid}', 'verb' => 'DELETE'],
+        ['name' => 'demo_admin#install', 'url' => '/api/v1/admin/demo-pack/install', 'verb' => 'POST'],
+        ['name' => 'demo_admin#cleanup', 'url' => '/api/v1/admin/demo-pack/cleanup', 'verb' => 'POST'],
     ],
 ];

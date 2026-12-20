@@ -239,6 +239,26 @@ OC.L10N.register(
   "{summary}: {count}-mal protokolliert.": "{summary}: {count}-mal protokolliert.",
   "Datenschutz-Cockpit": "Datenschutz-Cockpit",
   "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.": "Die fachliche Steuerung für Datenschutzbeauftragte (REVIEW, Einstellungen, Admin-Freigaben) ist gesammelt im Datenschutz-Cockpit dieser App erreichbar.",
-  "Zum Datenschutz-Cockpit": "Zum Datenschutz-Cockpit"
+  "Zum Datenschutz-Cockpit": "Zum Datenschutz-Cockpit",
+    "Die Installation muss ausdrücklich bestätigt werden." : "Die Installation muss ausdrücklich bestätigt werden.",
+    "Demo-Daten konnten nicht installiert werden." : "Demo-Daten konnten nicht installiert werden.",
+    "Die Bereinigung muss ausdrücklich bestätigt werden." : "Die Bereinigung muss ausdrücklich bestätigt werden.",
+    "Demo-Daten konnten nicht entfernt werden." : "Demo-Daten konnten nicht entfernt werden.",
+    "Erzeugt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten." : "Erzeugt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten.",
+    "mit synthetischen Demokonten angelegt." : "mit synthetischen Demokonten angelegt.",
+    "Entfernt die Demo-Gruppe flz-demo-datenschutz samt synthetischen Demokonten vollständig wieder." : "Entfernt die Demo-Gruppe flz-demo-datenschutz samt synthetischen Demokonten vollständig wieder.",
+    "Demokonten und" : "Demokonten und",
+    "Demogruppen entfernt." : "Demogruppen entfernt.",
+    "Demo-Pack" : "Demo-Pack",
+    "Das Pack legt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten an. Es wird nicht automatisch installiert und importiert keine Bestandsdaten." : "Das Pack legt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten an. Es wird nicht automatisch installiert und importiert keine Bestandsdaten.",
+    " Ich bestätige die Installation synthetischer Demodaten." : " Ich bestätige die Installation synthetischer Demodaten.",
+    " Ich bestätige die Entfernung aller synthetischen Demodaten." : " Ich bestätige die Entfernung aller synthetischen Demodaten.",
+    "Datenschutz-Demo-Pack installieren" : "Datenschutz-Demo-Pack installieren",
+    "Datenschutz-Demo-Pack entfernen" : "Datenschutz-Demo-Pack entfernen",
+    "Demo-Pack wird installiert …" : "Demo-Pack wird installiert …",
+    "Demo-Pack wird entfernt …" : "Demo-Pack wird entfernt …",
+    "Das Demo-Pack konnte nicht installiert werden." : "Das Demo-Pack konnte nicht installiert werden.",
+    "Das Demo-Pack konnte nicht entfernt werden." : "Das Demo-Pack konnte nicht entfernt werden.",
+    "Aktion fehlgeschlagen." : "Aktion fehlgeschlagen."
 }
 );

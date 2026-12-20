@@ -18,6 +18,7 @@ use OCA\FlzDataProtection\Db\RetentionHoldRepository;
 use OCA\FlzDataProtection\Db\RetentionHoldRepositoryInterface;
 use OCA\FlzDataProtection\Db\RetentionRestoreRevalidationRepository;
 use OCA\FlzDataProtection\Db\RetentionRestoreRevalidationRepositoryInterface;
+use OCA\FlzDataProtection\Listener\DemoContentStateChangedListener;
 use OCA\FlzDataProtection\Listener\ScopeAuthorizationQueryListener;
 use OCA\FlzDataProtection\Listener\StandaloneNavigationListener;
 use OCA\FlzDataProtection\Permission\DataProtectionPermissionProviderListener;
@@ -117,6 +118,8 @@ final class Application extends App implements IBootstrap {
             );
         });
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(\OCA\FlzDataProtection\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
     }
 
     public function boot(IBootContext $context): void {
