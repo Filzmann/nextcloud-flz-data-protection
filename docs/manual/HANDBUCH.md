@@ -12,6 +12,8 @@ Die wichtigsten Bedienschritte im Überblick:
 
 ![Bedienung mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
+![Persoenliche Auskunft nach Art. 15 DSGVO in den persoenlichen Einstellungen](screenshots/art15.png)
+
 ## Für Administratorinnen und Administratoren
 
 Die App wird in der App-Verwaltung von Nextcloud aktiviert und im eigenen
