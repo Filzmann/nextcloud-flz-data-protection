@@ -1,6 +1,14 @@
 OC.L10N.register(
     "flz_data_protection",
     {
+  "Datenschutz-Rechtematrix": "Datenschutz-Rechtematrix",
+  "Aufbewahrungsprüfung der Adminfreigabehistorie": "Aufbewahrungsprüfung der Adminfreigabehistorie",
+  "Optionale lokale Rechts- und Betriebsdokumentation": "Optionale lokale Rechts- und Betriebsdokumentation",
+  "Freigabe risikoreicher Funktionen": "Freigabe risikoreicher Funktionen",
+  "Übersicht": "Übersicht",
+  "REVIEW": "REVIEW",
+  "Datenschutz-REVIEW-Kandidaten": "Datenschutz-REVIEW-Kandidaten",
+  "Einstellungen": "Einstellungen",
   " Automatische Löschung aktivieren": " Automatische Löschung aktivieren",
   "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).": "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).",
   "Anfrage fehlgeschlagen.": "Anfrage fehlgeschlagen.",

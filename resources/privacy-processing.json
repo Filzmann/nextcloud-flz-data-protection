@@ -146,8 +146,17 @@
           "conditions": [
             "Serverseitige fachliche Berechtigungsprüfung"
           ]
-        }
-      ],
+        },
+            {
+              "category": "OrgSuite für Navigation und berechtigte Kontovorschau",
+              "allowed_disclosures": [
+                "Nur Sichtbarkeit, Prüfumfang und statische Bezeichnungen sichtbarer Bereiche und Bedienelemente"
+              ],
+              "conditions": [
+                "OrgSuite prüft den Zugriff gemäß orgsuite/suite_access_preview. Die App prüft für das Zielkonto: REVIEW- und Konfigurationsrechte einschließlich zeitlich begrenzter Freigaben."
+              ]
+            }
+          ],
       "data_sources": [
         "App-lokaler Freigabevorgang im Nextcloud-Adminbereich",
         "App-eigene Tabelle flz_dp_admin_access"
@@ -217,7 +226,8 @@
         "Freigabe ist app-lokal und pro Administrationskonto höchstens 24 Stunden gültig",
         "Self-Service-Ausgabe neutralisiert Kennungen anderer beteiligter Personen",
         "Retention-Ausführung standardmäßig deaktiviert und nur über getrennte technische Operatoraktivierung verfügbar",
-        "Ziel-, Rollen- und Einzelrechtsbedingungen werden serverseitig geprüft; verweigerte und manipulierte Vorgänge bleiben ohne Historienmutation"
+        "Ziel-, Rollen- und Einzelrechtsbedingungen werden serverseitig geprüft; verweigerte und manipulierte Vorgänge bleiben ohne Historienmutation",
+        "Die Sichtprüfung für orgsuite/suite_access_preview verarbeitet die Zielkennung nur während der Anfrage. Sie gibt keine Fachdaten aus, wechselt keine Sitzung und führt keine Fachaktion aus."
       ],
       "systems": [
         "Nextcloud",

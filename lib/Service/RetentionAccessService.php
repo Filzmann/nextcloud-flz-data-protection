@@ -19,7 +19,12 @@ final class RetentionAccessService {
     public function canReview(): bool {
         $uid = $this->session->getUser()?->getUID();
         if ($uid === null || trim($uid) === '') return false;
-        if ($this->authorization->has(PermissionAssignmentsService::RETENTION_REVIEW)) return true;
+        return $this->authorization->has(PermissionAssignmentsService::RETENTION_REVIEW)
+            || $this->hasReviewGrant($uid);
+    }
+
+    public function hasReviewGrant(string $uid): bool
+    {
         return $this->groups->isAdmin($uid) && $this->temporaryAdminAccess->hasActiveGrant($uid);
     }
 

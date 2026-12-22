@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\FlzDataProtection\AppInfo;
 
+use OCA\FlzDataProtection\Listener\SuiteViewListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
 use OCA\FlzDataProtection\Capability\DataProtectionCapability;
 use OCA\FlzDataProtection\Contract\OrganizationSnapshotSource;
 use OCA\FlzDataProtection\Db\DataProtectionAdminAccessHistoryRepository;
@@ -70,6 +72,7 @@ final class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewListener::class);
         $context->registerCapability(\OCA\FlzDataProtection\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, DataProtectionPersonalDataProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, DataProtectionProcessingMetadataProviderListener::class);

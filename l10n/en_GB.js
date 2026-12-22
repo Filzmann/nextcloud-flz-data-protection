@@ -1,6 +1,14 @@
 OC.L10N.register(
     "flz_data_protection",
     {
+    "Datenschutz-Rechtematrix": "Data protection permissions matrix",
+    "Aufbewahrungsprüfung der Adminfreigabehistorie": "Retention review for admin access history",
+    "Optionale lokale Rechts- und Betriebsdokumentation": "Optional local legal and operational documentation",
+    "Freigabe risikoreicher Funktionen": "Approval of high-risk functions",
+    "Übersicht": "Overview",
+    "REVIEW": "REVIEW",
+    "Datenschutz-REVIEW-Kandidaten": "Data protection review candidates",
+    "Einstellungen": "Settings",
     " Automatische Löschung aktivieren" : " Enable automatic deletion",
     "Aggregiert verständliche Auskünfte über öffentliche, versionierte Providerverträge ohne direkten Zugriff auf Daten anderer Apps.\n\nAlle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsuebermittlung, kein AVV mit US-Anbietern noetig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.\n\nBestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL)." : "Aggregates transparent personal-data reports through public, versioned provider contracts without directly accessing data owned by other apps.\n\nAll data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL).",
     "Datenauskunft und Retention, DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server" : "Data access and retention, GDPR-compliant, self-hosted on your own Nextcloud server",
