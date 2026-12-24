@@ -11,7 +11,7 @@ use OCP\IAppConfig;
 
 /**
  * Zweck: Stellt den synthetischen Demo-Content des Datenschutz-Centers bereit — die
- * Demo-Gruppe flz-demo-datenschutz mit zwei Demokonten, die in Self-Service- und
+ * Demo-Gruppen Stab-QMB und PFK (reale Rollengruppen) mit zwei Demokonten, die in Self-Service- und
  * Admin-Ansichten als synthetische Demo-Subjekte sichtbar werden.
  * Vertrag: Demo-Content-Vertrag V1 (DC-01). install()/cleanup() wirken ausschliesslich
  * auf die über die gemeinsame Suite-Demokonto-Registry registrierten Demokonten und
