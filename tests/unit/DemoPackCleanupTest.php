@@ -177,8 +177,8 @@ namespace {
     }
 
     $cleaned = $pack->cleanup();
-    if (($cleaned['deletedUsers'] ?? 0) !== 2 || ($cleaned['deletedGroups'] ?? 0) !== 1) {
-        throw new RuntimeException('cleanup() muss beide Demokonten und die Demo-Gruppe entfernen.');
+    if (($cleaned['deletedUsers'] ?? 0) !== 2 || ($cleaned['deletedGroups'] ?? 0) !== 0) {
+        throw new RuntimeException('cleanup() muss beide Demokonten entfernen; die nie angelegte Demo-Gruppe wird nicht gelöscht.');
     }
     foreach (['flz-demo-dp-subject', 'flz-demo-dp-officer'] as $uid) {
         if ($users->get($uid) !== null) {
@@ -186,7 +186,7 @@ namespace {
         }
     }
     if ($groups->get('flz-demo-datenschutz') !== null) {
-        throw new RuntimeException('Die Demo-Gruppe wurde nicht entfernt.');
+        throw new RuntimeException('Die Demo-Gruppe darf nach cleanup() nicht existieren (nie automatisch angelegt).');
     }
     if ($users->get('real-user') === null || $foreignUser->deleted) {
         throw new RuntimeException('Fremde Konten duerfen durch das Cleanup niemals entfernt werden.');
