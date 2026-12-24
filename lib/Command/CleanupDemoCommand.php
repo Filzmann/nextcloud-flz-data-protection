@@ -19,7 +19,7 @@ final class CleanupDemoCommand extends Command {
     {
         return $this->l10n?->t($text) ?? $text;
     }
-    protected function configure(): void { $this->setName('flz_data_protection:demo:cleanup')->setDescription($this->t('Entfernt die Demo-Gruppe flz-demo-datenschutz samt synthetischen Demokonten vollständig wieder.')); }
+    protected function configure(): void { $this->setName('flz_data_protection:demo:cleanup')->setDescription($this->t('Entfernt die Demo-Gruppen Stab-QMB und PFK (reale Rollengruppen) samt synthetischen Demokonten vollständig wieder.')); }
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $result = $this->demoPack->cleanup();
         $output->writeln((string)$result['deletedUsers'] . ' ' . $this->t('Demokonten und') . ' ' . (string)$result['deletedGroups'] . ' ' . $this->t('Demogruppen entfernt.'));

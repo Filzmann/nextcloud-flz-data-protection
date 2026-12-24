@@ -14,7 +14,7 @@ $listener = file_get_contents($root . '/lib/Listener/DemoContentStateChangedList
 $template = file_get_contents($root . '/templates/admin.php');
 $script = file_get_contents($root . '/js/admin.js');
 if (in_array(false, [$service, $command, $cleanupCommand, $controller, $routes, $info, $application, $listener, $template, $script], true)) throw new RuntimeException('Datenschutz-Demo-Pack ist unvollstaendig.');
-foreach (['DemoAccountProvisioningService', 'DemoContentPackInterface', "PACK_ID = 'flz_data_protection-demo'", 'flz-demo-datenschutz'] as $contract) if (!str_contains($service, $contract)) throw new RuntimeException("Demo-Vertrag fehlt: {$contract}");
+foreach (['DemoAccountProvisioningService', 'DemoContentPackInterface', "PACK_ID = 'flz_data_protection-demo'", 'Stab-QMB'] as $contract) if (!str_contains($service, $contract)) throw new RuntimeException("Demo-Vertrag fehlt: {$contract}");
 foreach (['function packId(', 'function cleanup(', 'function isActive(', 'function setActive(', '->cleanup(', 'demo_content_active'] as $contract) if (!str_contains($service, $contract)) throw new RuntimeException("DemoContentPackInterface-Vertrag fehlt: {$contract}");
 foreach (['DataProtectionDemoPackService', '->install()'] as $contract) if (!str_contains($command, $contract)) throw new RuntimeException("Demo-Command delegiert nicht: {$contract}");
 foreach (['DataProtectionDemoPackService', '->cleanup()', 'flz_data_protection:demo:cleanup'] as $contract) if (!str_contains($cleanupCommand, $contract)) throw new RuntimeException("Demo-Cleanup-Command delegiert nicht: {$contract}");

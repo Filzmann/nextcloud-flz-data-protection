@@ -164,8 +164,8 @@ namespace {
     }
 
     $installed = $pack->install();
-    if (($installed['groups'] ?? []) !== ['flz-demo-datenschutz']) {
-        throw new RuntimeException('install() muss die Demo-Gruppe flz-demo-datenschutz anlegen.');
+    if (($installed['groups'] ?? []) !== ['Stab-QMB', 'PFK']) {
+        throw new RuntimeException('install() muss die realen Rollengruppen Stab-QMB und PFK melden.');
     }
     foreach (['flz-demo-dp-subject', 'flz-demo-dp-officer'] as $uid) {
         if ($users->get($uid) === null) {
@@ -185,7 +185,7 @@ namespace {
             throw new RuntimeException("Demokonto {$uid} wurde nicht entfernt.");
         }
     }
-    if ($groups->get('flz-demo-datenschutz') !== null) {
+    if ($groups->get('Stab-QMB') !== null) {
         throw new RuntimeException('Die Demo-Gruppe darf nach cleanup() nicht existieren (nie automatisch angelegt).');
     }
     if ($users->get('real-user') === null || $foreignUser->deleted) {

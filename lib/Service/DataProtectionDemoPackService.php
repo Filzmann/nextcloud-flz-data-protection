@@ -22,7 +22,9 @@ use OCP\IAppConfig;
  */
 final class DataProtectionDemoPackService implements DemoContentPackInterface {
     public const PACK_ID = 'flz_data_protection-demo';
-    public const DEMO_GROUP = 'flz-demo-datenschutz';
+    // Reale Rollengruppen statt Demo-Gruppe, damit sie produktiv weiterverwendet werden.
+    public const DEMO_GROUP_OFFICER = 'Stab-QMB';
+    public const DEMO_GROUP_SUBJECT = 'PFK';
     private const ACTIVE_KEY = 'demo_content_active';
 
     public function __construct(
@@ -40,12 +42,12 @@ final class DataProtectionDemoPackService implements DemoContentPackInterface {
             [
                 'uid' => 'flz-demo-dp-subject',
                 'displayName' => 'Demo-Betroffene Person Datenschutz',
-                'groups' => [self::DEMO_GROUP],
+                'groups' => [self::DEMO_GROUP_SUBJECT],
             ],
             [
                 'uid' => 'flz-demo-dp-officer',
                 'displayName' => 'Demo-Datenschutzkoordinator',
-                'groups' => [self::DEMO_GROUP],
+                'groups' => [self::DEMO_GROUP_OFFICER],
             ],
         ];
     }
@@ -54,7 +56,7 @@ final class DataProtectionDemoPackService implements DemoContentPackInterface {
     public function install(): array {
         $accounts = $this->accounts->provision(self::PACK_ID, self::fixtures());
         $this->setActive(true);
-        return ['packId' => self::PACK_ID, 'accounts' => $accounts, 'groups' => [self::DEMO_GROUP]];
+        return ['packId' => self::PACK_ID, 'accounts' => $accounts, 'groups' => [self::DEMO_GROUP_OFFICER, self::DEMO_GROUP_SUBJECT]];
     }
 
     /**

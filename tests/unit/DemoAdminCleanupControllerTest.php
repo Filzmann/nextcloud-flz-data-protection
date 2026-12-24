@@ -178,7 +178,7 @@ namespace {
     }
 
     $controller->install(true);
-    if (count($users->users) !== 2 || $groups->get('flz-demo-datenschutz') !== null) {
+    if (count($users->users) !== 2 || $groups->get('Stab-QMB') !== null) {
         throw new RuntimeException('Die Installation muss Demokonten anlegen, die Demo-Gruppe aber nur vorschlagen (nicht anlegen).');
     }
 

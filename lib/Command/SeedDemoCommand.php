@@ -19,7 +19,7 @@ final class SeedDemoCommand extends Command {
     {
         return $this->l10n?->t($text) ?? $text;
     }
-    protected function configure(): void { $this->setName('flz_data_protection:demo:seed')->setDescription($this->t('Erzeugt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten.')); }
+    protected function configure(): void { $this->setName('flz_data_protection:demo:seed')->setDescription($this->t('Erzeugt die Demo-Gruppen Stab-QMB und PFK (reale Rollengruppen) mit zwei synthetischen Demokonten.')); }
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $result = $this->demoPack->install();
         $output->writeln('<info>' . implode(', ', $result['groups']) . ' ' . $this->t('mit synthetischen Demokonten angelegt.') . '</info>');
