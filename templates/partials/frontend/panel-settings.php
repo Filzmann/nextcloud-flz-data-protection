@@ -15,7 +15,7 @@
                         <?php p((string)$label); ?>
                         <select data-permission="<?php p((string)$permission); ?>" multiple size="6" <?php if (!$mayEdit): ?>disabled<?php endif; ?>>
                             <?php foreach ($groupOptions as $option): ?>
-                                <option value="<?php p((string)$option['groupId']); ?>" <?php if (in_array((string)$option['groupId'], $permissionAssignments[$permission] ?? [], true)): ?>selected<?php endif; ?> <?php if (!($option['exists'] ?? false)): ?>disabled<?php endif; ?>><?php p((string)$option['label']); ?> (<?php p((string)$option['kind']); ?>)<?php if (!($option['exists'] ?? false)): ?> – Gruppe fehlt in Nextcloud<?php endif; ?></option>
+                                <option value="<?php p(!($option['exists'] ?? false) ? 'new:' . (string)$option['groupId'] : (string)$option['groupId']); ?>" <?php if (in_array((string)$option['groupId'], $permissionAssignments[$permission] ?? [], true)): ?>selected<?php endif; ?>><?php p((string)$option['label']); ?> (<?php p((string)$option['kind']); ?>)<?php if (!($option['exists'] ?? false)): ?> – Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt<?php endif; ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>

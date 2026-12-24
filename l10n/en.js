@@ -278,5 +278,6 @@ OC.L10N.register(
     "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",
     "Aktion fehlgeschlagen.": "Action failed."
 },
-    {"pluralForm":"nplurals=2; plural=(n != 1);"}
+    {"pluralForm":"nplurals=2; plural=(n != 1);"    "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt": "Group missing in Nextcloud, will be created on save",
+}
 )

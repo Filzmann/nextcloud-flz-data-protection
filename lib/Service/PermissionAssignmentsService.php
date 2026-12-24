@@ -141,6 +141,13 @@ final class PermissionAssignmentsService {
                 throw new InvalidArgumentException('Eine Rollenzuordnung ist ungültig.');
             }
             $groupId = trim($groupId);
+            // Neuanlage-Vorschlag "new:<name>": erst beim expliziten Speichern anlegen.
+            if (str_starts_with($groupId, 'new:')) {
+                $groupId = substr($groupId, 4);
+                if ($groupId !== '' && !$this->groups->groupExists($groupId)) {
+                    $this->groups->createGroup($groupId);
+                }
+            }
             if ($groupId === '' || in_array($groupId, $normalized, true)) continue;
             if (!$this->organizationGroups->isAllowed($groupId) || !$this->groups->groupExists($groupId)) {
                 throw new InvalidArgumentException('Die Rolle „' . $groupId . '“ muss aus dem aktuellen Organigramm gewählt werden und in Nextcloud existieren.');
