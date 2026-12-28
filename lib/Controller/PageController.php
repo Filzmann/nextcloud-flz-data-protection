@@ -15,13 +15,18 @@ use OCA\FlzDataProtection\Service\RetentionExecutionProfileService;
 use OCA\FlzDataProtection\Service\RetentionExecutionActivationService;
 use OCA\FlzDataProtection\Service\RiskScopeAuthorizationService;
 use OCA\FlzDataProtection\Service\DataProtectionPermissionChecker;
+use OCA\FlzDataProtection\Service\DpoFirstStartService;
 use OCA\FlzDataProtection\Service\PermissionAssignmentsService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUserSession;
 
 final class PageController extends Controller {
     public function __construct(
@@ -37,13 +42,20 @@ final class PageController extends Controller {
         private RetentionPreviewAggregator $retentionPreview,
         private IURLGenerator $url,
         private \OCP\EventDispatcher\IEventDispatcher $events,
+        private ?DpoFirstStartService $dpoFirstStart = null,
+        private ?IUserSession $userSession = null,
+        private ?IGroupManager $groups = null,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }
 
     #[NoAdminRequired]
     #[NoCSRFRequired]
-    public function index(): TemplateResponse {
+    public function index(): TemplateResponse|RedirectResponse {
+        // DPO-Erststart: native Admins landen bei offenem Erststart zuerst auf der Erststart-Seite.
+        if ($this->dpoFirstStart !== null && !$this->dpoFirstStart->firstStartDone() && $this->isCurrentUserAdmin()) {
+            return new RedirectResponse($this->url->linkToRoute('flz_data_protection.page.firstStart'));
+        }
         $canManageAdminAccess = $this->adminAccess->canManageGrants();
         // Das getrennte Historienleserecht bleibt app-lokal an PermissionAssignmentsService gebunden.
         $canReadAdminAccessHistory = $this->authorization->has(PermissionAssignmentsService::TEMPORARY_ADMIN_ACCESS_HISTORY_READ);
@@ -80,6 +92,27 @@ final class PageController extends Controller {
             'retentionExecutionProfileSetupRequired' => $canConfigureRetentionExecutionProfile
                 && $this->retentionExecutionProfile->status()['setupRequired'] === true,
         ]);
+    }
+
+    #[NoCSRFRequired]
+    public function firstStart(): TemplateResponse {
+        // Admin-only: direkter Aufruf ohne natives Admin-Recht endet mit HTTP 403.
+        if (!$this->isCurrentUserAdmin()) {
+            $response = new TemplateResponse(Application::APP_ID, 'denied');
+            $response->setStatus(Http::STATUS_FORBIDDEN);
+
+            return $response;
+        }
+
+        return new TemplateResponse(Application::APP_ID, 'first-start', [
+            'dpoSetup' => $this->dpoFirstStart?->state() ?? [],
+        ]);
+    }
+
+    private function isCurrentUserAdmin(): bool {
+        $user = $this->userSession?->getUser();
+
+        return $user !== null && $this->groups !== null && $this->groups->isAdmin($user->getUID());
     }
 
     /**

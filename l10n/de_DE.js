@@ -267,8 +267,23 @@ OC.L10N.register(
     "Demo-Pack wird entfernt …": "Demo-Pack wird entfernt …",
     "Das Demo-Pack konnte nicht installiert werden.": "Das Demo-Pack konnte nicht installiert werden.",
     "Das Demo-Pack konnte nicht entfernt werden.": "Das Demo-Pack konnte nicht entfernt werden.",
-    "Aktion fehlgeschlagen.": "Aktion fehlgeschlagen."
+    "Aktion fehlgeschlagen.": "Aktion fehlgeschlagen.",
+    "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt": "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt",
+"Zugriff verweigert": "Zugriff verweigert",
+"Dieser Bereich steht nur nativen Nextcloud-Admins zur Verfügung.": "Dieser Bereich steht nur nativen Nextcloud-Admins zur Verfügung.",
+"Erststart: Rolle des Datenschutzbeauftragten einrichten": "Erststart: Rolle des Datenschutzbeauftragten einrichten",
+"Beim Erststart wird die Rolle des Datenschutzbeauftragten eingerichtet, sofern keine vergleichbare Rolle gewählt wurde. Wählen Sie eine vorhandene Gruppe oder legen Sie die kanonische Gruppe neu an.": "Beim Erststart wird die Rolle des Datenschutzbeauftragten eingerichtet, sofern keine vergleichbare Rolle gewählt wurde. Wählen Sie eine vorhandene Gruppe oder legen Sie die kanonische Gruppe neu an.",
+"Status:": "Status:",
+"Erststart abgeschlossen": "Erststart abgeschlossen",
+"Erststart offen": "Erststart offen",
+"Effektive DPO-Gruppe:": "Effektive DPO-Gruppe:",
+"Vorhandene Gruppe als DPO-Rolle verwenden": "Vorhandene Gruppe als DPO-Rolle verwenden",
+"Ausgewählte Gruppe verwenden": "Ausgewählte Gruppe verwenden",
+"Datenschutzbeauftragte neu anlegen": "Datenschutzbeauftragte neu anlegen",
+"Später einrichten": "Später einrichten",
+"Kanonische Gruppe:": "Kanonische Gruppe:",
+"DPO-Rolle wird gespeichert …": "DPO-Rolle wird gespeichert …",
+"DPO-Rolle konnte nicht gespeichert werden.": "DPO-Rolle konnte nicht gespeichert werden."
 },
-    {"pluralForm":"nplurals=2; plural=(n != 1);"    "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt": "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt",
-}
+    {"pluralForm":"nplurals=2; plural=(n != 1);"}
 )

@@ -276,8 +276,23 @@ OC.L10N.register(
     "Demo-Pack wird entfernt …": "Demo pack is being removed …",
     "Das Demo-Pack konnte nicht installiert werden.": "The demo pack could not be installed.",
     "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",
-    "Aktion fehlgeschlagen.": "Action failed."
+    "Aktion fehlgeschlagen.": "Action failed.",
+    "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt": "Group missing in Nextcloud, will be created on save",
+"Zugriff verweigert": "Access denied",
+"Dieser Bereich steht nur nativen Nextcloud-Admins zur Verfügung.": "This area is only available to native Nextcloud admins.",
+"Erststart: Rolle des Datenschutzbeauftragten einrichten": "First start: set up the data protection officer role",
+"Beim Erststart wird die Rolle des Datenschutzbeauftragten eingerichtet, sofern keine vergleichbare Rolle gewählt wurde. Wählen Sie eine vorhandene Gruppe oder legen Sie die kanonische Gruppe neu an.": "During first start, the data protection officer role is set up unless a comparable role was selected. Select an existing group or create the canonical group.",
+"Status:": "Status:",
+"Erststart abgeschlossen": "First start completed",
+"Erststart offen": "First start open",
+"Effektive DPO-Gruppe:": "Effective DPO group:",
+"Vorhandene Gruppe als DPO-Rolle verwenden": "Use existing group as DPO role",
+"Ausgewählte Gruppe verwenden": "Use selected group",
+"Datenschutzbeauftragte neu anlegen": "Create Datenschutzbeauftragte group",
+"Später einrichten": "Set up later",
+"Kanonische Gruppe:": "Canonical group:",
+"DPO-Rolle wird gespeichert …": "Saving DPO role …",
+"DPO-Rolle konnte nicht gespeichert werden.": "DPO role could not be saved."
 },
-    {"pluralForm":"nplurals=2; plural=(n != 1);"    "Gruppe fehlt in Nextcloud, wird beim Speichern neu angelegt": "Group missing in Nextcloud, will be created on save",
-}
+    {"pluralForm":"nplurals=2; plural=(n != 1);"}
 )
