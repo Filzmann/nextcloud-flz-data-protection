@@ -11,6 +11,7 @@ use OCP\IGroupManager;
 
 final class PermissionAssignmentsService {
     public const RETENTION_REVIEW = 'retention.review';
+    public const EXECUTION_ACTIVATION_CONFIGURE = 'retention.execution.configure';
     public const REVIEW_ASSIGNMENTS_CONFIGURE = 'retention.review-assignments.configure';
     public const EXECUTION_PROFILE_CONFIGURE = 'retention.execution-profile.configure';
     public const RISK_SCOPE_CONFIGURE = 'risk-scope.configure';
