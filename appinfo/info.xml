@@ -35,4 +35,8 @@ Bestandteil der Filzmann Full Suite fuer Nextcloud (Open Source, AGPL).</descrip
         <personal>OCA\FlzDataProtection\Settings\Personal</personal>
         <personal-section>OCA\FlzDataProtection\Settings\PersonalSection</personal-section>
     </settings>
+    <commands>
+        <command>OCA\FlzDataProtection\Command\SeedDemoCommand</command>
+        <command>OCA\FlzDataProtection\Command\CleanupDemoCommand</command>
+    </commands>
 </info>

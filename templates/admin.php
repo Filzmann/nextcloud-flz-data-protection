@@ -24,4 +24,14 @@ style('flz_data_protection', 'style');
         </form>
         <p id="data-protection-retention-execution-activation-status" role="status" aria-live="polite"><?php p($l->t('Technischer Status wird geladen.')); ?></p>
     </section>
+    <section id="data-protection-demo" class="data-protection-report flz-box" aria-labelledby="data-protection-demo-heading">
+        <h3 id="data-protection-demo-heading"><?php p($l->t('Demo-Pack')); ?></h3>
+        <p><?php p($l->t('Das Pack legt die Demo-Gruppe flz-demo-datenschutz mit zwei synthetischen Demokonten an. Es wird nicht automatisch installiert und importiert keine Bestandsdaten.')); ?></p>
+        <p id="flz-dp-demo-status" class="data-protection-demo-status"></p>
+        <p id="flz-dp-demo-notice" class="data-protection-notice" role="status" aria-live="polite" hidden></p>
+        <label><input id="flz-dp-demo-confirm" type="checkbox"><?php p($l->t(' Ich bestätige die Installation synthetischer Demodaten.')); ?></label>
+        <button id="flz-dp-demo-install" type="button" class="primary" disabled><?php p($l->t('Datenschutz-Demo-Pack installieren')); ?></button>
+        <label><input id="flz-dp-demo-cleanup-confirm" type="checkbox"><?php p($l->t(' Ich bestätige die Entfernung aller synthetischen Demodaten.')); ?></label>
+        <button id="flz-dp-demo-cleanup" type="button" disabled><?php p($l->t('Datenschutz-Demo-Pack entfernen')); ?></button>
+    </section>
 </section>

@@ -17,9 +17,14 @@ final class DataProtectionAuthorizationService implements DataProtectionPermissi
         private LoggerInterface $logger,
     ) {}
 
-    public function has(string $permission): bool {
+    public function has(string $permission): bool
+    {
+        return $this->hasFor($this->session->getUser()?->getUID() ?? '', $permission);
+    }
+
+    public function hasFor(string $uid, string $permission): bool
+    {
         if (!$this->assignments->isKnown($permission)) return false;
-        $uid = $this->session->getUser()?->getUID() ?? '';
         if (trim($uid) === '') return false;
 
         try {

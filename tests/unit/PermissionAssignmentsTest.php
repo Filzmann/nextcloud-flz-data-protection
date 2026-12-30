@@ -124,6 +124,37 @@ $authorization = new DataProtectionAuthorizationService($session, $groups, $assi
 $session->uid = 'dpo';
 $assertSame(false, $authorization->has(PermissionAssignmentsService::RETENTION_REVIEW), 'Nach expliziter Umbelegung behält die Defaultgruppe unzulässig REVIEW-Zugriff.');
 $assertSame(true, $authorization->has(PermissionAssignmentsService::RISK_SCOPE_CONFIGURE), 'Die Default-Datenschutzrolle verliert ein nicht umbelegtes Einzelrecht.');
+$target = static fn(string $uid) => new class($uid) implements \OCP\IUser
+{
+    public function __construct(private string $uid) {}
+    public function getUID(): string
+    {
+        return $this->uid;
+    }
+};
+$grant = new class implements \OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker
+{
+    public bool $active = false;
+    public function hasActiveGrant(string $uid): bool
+    {
+        return $uid === 'native-admin' && $this->active;
+    }
+};
+$review = new \OCA\FlzDataProtection\Service\RetentionAccessService($session, $groups, $authorization, $grant);
+$preview = new \OCA\FlzDataProtection\Service\SuiteViewProvider(
+    $authorization, $review, new \OCA\FlzDataProtection\Tests\Support\FakeL10N(),
+);
+$beforePreview = $config->values;
+$assertSame(false, $preview->view($target('unassigned'), true)['visible'], 'Keine Rechte aus der DPO-Sitzung erben.');
+$assertSame([], $preview->view($target('org-reviewer'), false)['sections'], 'Menüabfrage ohne Details.');
+$assertSame(['Übersicht', 'REVIEW'], array_column($preview->view($target('org-reviewer'), true)['sections'], 'label'), 'Nur zugewiesener REVIEW-Bereich.');
+$assertSame(['Übersicht', 'Einstellungen'], array_column($preview->view($target('dpo'), true)['sections'], 'label'), 'Abweichende REVIEW-Zuweisung berücksichtigen.');
+$assertSame(false, $preview->view($target('native-admin'), true)['visible'], 'Administration braucht eine Freigabe.');
+$grant->active = true;
+$assertSame(true, $preview->view($target('native-admin'), true)['visible'], 'Zielkonto mit aktiver Freigabe darf REVIEW sehen.');
+$assertSame('dpo', $session->uid, 'Kein Sitzungswechsel.');
+$assertSame($beforePreview, $config->values, 'Rechtezuordnungen bleiben unberührt.');
+
 $session->uid = 'org-reviewer';
 $assertSame(true, $authorization->has(PermissionAssignmentsService::RETENTION_REVIEW), 'Die explizit zugeordnete Organigrammrolle erhält ihr Recht nicht.');
 $assertSame(false, $authorization->has(PermissionAssignmentsService::RISK_SCOPE_CONFIGURE), 'Die REVIEW-Rolle erhält versehentlich ein anderes Datenschutzrecht.');

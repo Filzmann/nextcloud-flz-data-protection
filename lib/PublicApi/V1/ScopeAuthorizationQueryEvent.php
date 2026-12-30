@@ -13,7 +13,7 @@ use OCP\EventDispatcher\Event;
  * The response deliberately contains no policy, customer, agreement or DPO data.
  */
 final class ScopeAuthorizationQueryEvent extends Event {
-    public const CONTRACT_VERSION = '1.0';
+    public const CONTRACT_VERSION = Contract::VERSION;
     public const FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION = 'flzrooms.secretariat_foreign_booking_intervention';
 
     private string $status = 'unanswered';
