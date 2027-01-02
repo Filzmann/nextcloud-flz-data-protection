@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PermissionChangeHandler: `DataProtectionPermissionChangeHandler` (Detailed-Vertrag) registriert flz_data_protection am `right-change`-Event der flz_permission_matrix; Grant/Revoke schreibt über `PermissionAssignmentsService::setGroupAssigned()` die native Zuordnung (`permission_assignments_v1`). Die native Schutzregel (mindestens eine Gruppe pro Recht) bleibt erhalten. Test: `tests/unit/PermissionChangeHandlerTest.php`; PHP-/JS-Suiten grün.
+
 - Capability-Konstanten (2026-12-29): `PermissionAssignmentsService` um `EXECUTION_ACTIVATION_CONFIGURE = 'retention.execution.configure'` ergänzt; `DataProtectionPermissionProvider` verwendet für alle Matrix-Keys durchgehend die Service-Konstanten statt Literalen (`retention.review`, `retention.execution-profile.configure`, `risk-scope.configure`, `retention.execution.configure`). Runtime-Erzwingung bestand bereits (`RetentionExecutionActivationService::canConfigure`, nur native Admins). PHP- und JS-Suite grün.
 
 - Store-Zertifikat (2026-12-28): Zertifikats-PR nextcloud/app-certificate-requests#1573 gemerged 2026-12-10T16:32:57Z (mgallien); `flz_data_protection.crt` aus upstream master nach `~/.nextcloud/certificates/` geholt (SHA-256 `69cf22c6f5c0562620f90e9df5566c29401381396dc7cbabe188fe5e7bf73542`) und verifiziert — CN=flz_data_protection, Issuer NC Code Signing Intermediate, gültig bis 2037-03-17, key↔cert-Pubkey-Match OK. Signierter Store-Kandidat und Release bleiben zurückgehalten bis zur Freigabe (MKT-DP-02).

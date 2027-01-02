@@ -23,6 +23,7 @@ use OCA\FlzDataProtection\Db\RetentionRestoreRevalidationRepositoryInterface;
 use OCA\FlzDataProtection\Listener\DemoContentStateChangedListener;
 use OCA\FlzDataProtection\Listener\ScopeAuthorizationQueryListener;
 use OCA\FlzDataProtection\Listener\StandaloneNavigationListener;
+use OCA\FlzDataProtection\Permission\DataProtectionPermissionChangeHandlerListener;
 use OCA\FlzDataProtection\Permission\DataProtectionPermissionProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionPersonalDataProviderListener;
 use OCA\FlzDataProtection\Privacy\DataProtectionProcessingMetadataProviderListener;
@@ -46,6 +47,7 @@ use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAcces
 use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzDataProtection\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -81,6 +83,7 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterRetentionExecutionProvidersEvent::class, RetentionRevisionHistoryExecutionProviderListener::class);
         $context->registerEventListener(ScopeAuthorizationQueryEvent::class, ScopeAuthorizationQueryListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, DataProtectionPermissionProviderListener::class);
+        $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, DataProtectionPermissionChangeHandlerListener::class);
         $context->registerCapability(DataProtectionCapability::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle
         // (flz_shared 0.4.0); Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.
