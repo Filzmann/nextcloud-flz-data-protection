@@ -103,6 +103,27 @@ final class PermissionAssignmentsService {
         return $this->assignments();
     }
 
+    /**
+     * Schreibzugriff der Berechtigungsmatrix (right-change): trägt die Gruppe in die native
+     * Zuordnung des Rechts ein bzw. aus. Die DPO-Prüfung liegt serverseitig in der Matrix.
+     *
+     * @return array{before:list<string>,after:list<string>}
+     */
+    public function setGroupAssigned(string $permission, string $groupId, bool $grant): array {
+        if (!$this->isKnown($permission)) {
+            throw new InvalidArgumentException('Unbekanntes Datenschutzrecht.');
+        }
+        $before = $this->groupsFor($permission);
+        $set = array_fill_keys($before, true);
+        if ($grant) {
+            $set[$groupId] = true;
+        } else {
+            unset($set[$groupId]);
+        }
+        $after = $this->save([$permission => array_values(array_keys($set))])[$permission];
+        return ['before' => $before, 'after' => $after];
+    }
+
     /** @return array{definitions:array<string,string>,assignments:array<string,list<string>>,organization_groups:array<string,mixed>,unavailable_groups:list<string>} */
     public function state(): array {
         $organizationState = $this->organizationGroups->state();
